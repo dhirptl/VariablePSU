@@ -1,0 +1,84 @@
+partdown 3
+part "Front panel" {
+  use shell = part("shell.part")
+  material "PETG"
+  color "#bfc3c7"
+  made by print(walls: 4, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  or made by laser, material "Acrylic" (density: 0.00119 g/mm3), warning "The pocket and lettering need an extra engraving pass"
+
+  param thick: length = 4 mm in 3..5 mm "Thickness"
+  param window_w: length = 71.7 mm in 65..80 mm "Display cutout width"
+  param window_h: length = 39.4 mm in 30..50 mm "Display cutout height"
+  param clip_t: length = 2 mm in 1..4 mm "Thickness where the display clips on"
+  // rough: post hole is a guess until a post is measured
+  param post_d: length = 7 mm in 4..10 mm "Binding post hole"
+  param pitch: length = 19.05 mm "Post spacing"
+  // rough: cutout for a KCD1 mini rocker (15 x 21 mm bezel), the same switch as the soldering station. Check yours with calipers
+  param switch_w: length = 13 mm in 10..16 mm "Power switch cutout width"
+  param switch_h: length = 19.5 mm in 15..23 mm "Power switch cutout height"
+  param lead_d: length = 8.5 mm in 6..10 mm "Robot plug lead hole"
+
+  let gap = 0.3 mm
+  let half_w = shell.width / 2 - gap
+  let tall = shell.height
+  let oct = formula(w, lo, hi, ct, cb, is: polygon([[-w + cb, lo], [w - cb, lo], [w, lo + cb], [w, hi - ct], [w - ct, hi], [-w + ct, hi], [-w, hi - ct], [-w, lo + cb]]))
+  let p = pitch / 2
+  let row_y = 22 mm
+  // The 12 V pair sits next to the robot plug, which shares its fuse
+  let fix_x = 34 mm
+  let lead_x = 69 mm
+  sketch plate_plan on xy { outline = oct(half_w, gap, tall - gap, shell.bevel_top, shell.bevel_low) }
+  plate = extrude(plate_plan, thick)
+
+  // The panel is thinner around the display so its side clips can catch
+  sketch pocket_plan on plate.bottom { pocket = rect(window_w + 10 mm, window_h + 8 mm, center: [-22 mm, -72 mm], corner: 2 mm) }
+  pocket = cut(pocket_plan, depth: thick - clip_t)
+  sketch window_plan on plate.top { window = rect(window_w, window_h, center: [-22 mm, 72 mm]) }
+  window = cut(window_plan)
+
+  // Three fixed pairs along the bottom (3.3, 5 and 12 V) and the adjustable pair by the display
+  posts = hole(plate.top, at: [[-62 mm - p, row_y], [-62 mm + p, row_y], [-14 mm - p, row_y], [-14 mm + p, row_y], [fix_x - p, row_y], [fix_x + p, row_y], [48 mm - p, 67 mm], [48 mm + p, 67 mm]], d: post_d)
+  // A latching rocker switches the supply on through the breakout board, so mains is never switched here
+  sketch power_plan on plate.top { power = rect(switch_w, switch_h, center: [-74 mm, 72 mm]) }
+  power = cut(power_plan)
+  // The panel is thinned behind the rocker too, so its snap clips can catch
+  sketch power_recess_plan on plate.bottom { recess = rect(switch_w + 6 mm, switch_h + 6 mm, center: [-74 mm, -72 mm], corner: 1.5 mm) }
+  power_recess = cut(power_recess_plan, depth: thick - clip_t)
+  // The robot's 12 V lead leaves through a chamfered hole, so its insulation is not cut
+  lead = hole(plate.top, at: [lead_x, row_y], d: lead_d)
+  lead_edge = chamfer(edges(plate.top, lead.wall), 1 mm)
+  screws = hole(plate.top, at: shell.screw_spots, d: 3.4 mm)
+
+  // Lettering is sunk into the face, which prints flat on the bed
+  sketch words_plan on plate.top {
+    a = text("3.3V", height: 5 mm, font: bold, at: [-62 mm, 34 mm], align: center)
+    b = text("5V", height: 5 mm, font: bold, at: [-14 mm, 34 mm], align: center)
+    c = text("12V", height: 5 mm, font: bold, at: [fix_x, 34 mm], align: center)
+    g = text("ROBOT", height: 4.5 mm, font: bold, at: [lead_x, 34 mm], align: center)
+    h = text("POWER", height: 4 mm, font: bold, at: [-74 mm, 56 mm], align: center)
+    d = text("OUTPUT", height: 5 mm, font: bold, at: [48 mm, 81 mm], align: center)
+    e = text("-", height: 7 mm, font: bold, at: [48 mm - p, 52.5 mm], align: center)
+    f = text("+", height: 7 mm, font: bold, at: [48 mm + p, 52.5 mm], align: center)
+    ring = rect(43 mm, 43 mm, center: [47.5 mm, 72 mm], corner: 4 mm) - rect(41.4 mm, 41.4 mm, center: [47.5 mm, 72 mm], corner: 3.2 mm)
+  }
+  words = cut(words_plan, depth: 0.6 mm)
+
+  // A cup behind the output posts holds the capacitor
+  sketch cup_plan on plate.bottom { cup = circle(d: 14 mm, center: [48 mm, -51 mm]) - circle(d: 10.6 mm, center: [48 mm, -51 mm]) }
+  cup = extrude(cup_plan, 7 mm)
+  // A collar behind the robot lead's hole, with two slots for a cable tie that takes any pull off the solder joints
+  sketch collar_plan on plate.bottom { collar = circle(d: 15 mm, center: [lead_x, -row_y]) - circle(d: lead_d, center: [lead_x, -row_y]) }
+  collar = extrude(collar_plan, 10 mm)
+  sketch tie_plan on xz(-row_y) { slots = rect(2.2 mm, 4 mm, center: [lead_x - 5.8 mm, -6 mm]) + rect(2.2 mm, 4 mm, center: [lead_x + 5.8 mm, -6 mm]) }
+  tie_slots = cut(tie_plan)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame black_posts = place(plate.top, at: [[-62 mm - p, row_y], [-14 mm - p, row_y], [fix_x - p, row_y], [48 mm - p, 67 mm]])
+  frame display = place(plate.top, at: [-22 mm, 72 mm])
+  frame button = place(plate.top, at: [-74 mm, 72 mm])
+  frame lead_exit = place(plate.top, at: [lead_x, row_y])
+  frame screw_heads = axis(screws, at: plate.top)
+  frame cap_seat = place(origin: [48 mm, 51 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(plate.top, at: [0, 0])
+}

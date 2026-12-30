@@ -1,0 +1,16 @@
+partdown 3
+part "Load resistor" {
+  // rough: a typical 10 W ceramic body with straight leads
+  material "Ceramic" (density: 0.0025 g/mm3)
+  color "#ece8dc"
+  bought
+  designation "47 ohm 10 W cement resistor, 48 x 10 x 10 mm"
+  sketch body_plan on yz { body = rect(10 mm, 10 mm) }
+  body = extrude(body_plan, 48 mm, both: true)
+  leads = tube(along: [[-31.5 mm, 0, 0], [31.5 mm, 0, 0]], d: 0.9 mm)
+  sketch eye_plan on xy(-0.45 mm) { eyes = repeat(circle(d: 5.4 mm) - circle(d: 3.5 mm), at: [[-34 mm, 0], [34 mm, 0]]) }
+  eyes = extrude(eye_plan, 0.9 mm)
+  color leads "#c0c0c0"
+  color eyes "#c0c0c0"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

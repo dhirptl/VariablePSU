@@ -1,0 +1,15 @@
+partdown 3
+part "M3 button screw" {
+  param length: length = 10 mm in 4..30 mm "Length"
+  material "304 stainless"
+  color "#b9bdc2"
+  bought
+  designation "ISO 7380 M3 x {length:mm} button head"
+  sketch shank_plan on xy { shank = circle(d: 2.9 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  sketch dome on xz { half = path([0, 0], line([2.85 mm, 0]), line([2.85 mm, 0.4 mm]), arc([1.4 mm, 1.65 mm], radius: 2.6 mm, way: ccw), line([0, 1.65 mm])) }
+  head = revolve(dome, axis: y)
+  sketch hex on head.top { key = ngon(6, across: 2 mm) }
+  key = cut(hex, depth: 1 mm)
+  frame under_head = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

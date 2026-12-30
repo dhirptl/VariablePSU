@@ -1,0 +1,60 @@
+partdown 3
+part "Wiring deck" {
+  material "PETG"
+  color "#e08a3c"
+  made by print(walls: 3, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param floor_t: length = 3 mm in 2.4..4 mm "Deck thickness"
+  param hole_x: length = 121 mm in 110..125 mm "Board holes, long way"
+  param hole_y: length = 41.5 mm in 35..45 mm "Board holes, short way"
+  param lift: length = 6 mm in 4..10 mm "Height under the board"
+
+  let bx = -11 mm
+  let by = 76 mm
+  let board_spots = [[bx - hole_x / 2, by - hole_y / 2], [bx + hole_x / 2, by - hole_y / 2], [bx - hole_x / 2, by + hole_y / 2], [bx + hole_x / 2, by + hole_y / 2]]
+  let load_spots = [[65 mm, 32 mm], [65 mm, 100 mm]]
+  let deck_spots = [[-44 mm, 46 mm], [44 mm, 46 mm], [-20 mm, 90 mm]]
+  // All the wiring is done on this plate before it slides into the shell
+  sketch plate_plan on xy(7 mm) {
+    outline = polygon([[-62 mm, 14 mm], [62 mm, 14 mm], [62 mm, 29 mm], [75.5 mm, 29 mm], [75.5 mm, 104 mm], [-75.5 mm, 104 mm], [-75.5 mm, 29 mm], [-62 mm, 29 mm]], corner: 1 mm)
+  }
+  plate = extrude(plate_plan, floor_t)
+  // Bevel that clears the rounded corners inside the shell
+  bevel = chamfer(edges(plate.bottom, plate.sides.near([75.5 mm, 60 mm, 8.5 mm])) + edges(plate.bottom, plate.sides.near([-75.5 mm, 60 mm, 8.5 mm])), 1.5 mm)
+
+  // Posts that hold the breakout board off the deck
+  sketch post_plan on plate.top { posts = repeat(circle(d: 8 mm), at: board_spots) }
+  posts = extrude(post_plan, lift)
+  // Tall posts hold the load resistor up in the air by its leads
+  sketch load_plan on plate.top { posts = repeat(circle(d: 10 mm), at: load_spots) }
+  load_posts = extrude(load_plan, 12 mm)
+  // Collars that keep the deck nuts from turning
+  sketch collar_plan on plate.top { collars = repeat(circle(d: 9.5 mm), at: deck_spots) }
+  collars = extrude(collar_plan, 2.4 mm)
+
+  sketch bore_plan on xy(7 mm) { bores = repeat(circle(d: 3.4 mm), at: board_spots) + repeat(circle(d: 3.4 mm), at: load_spots) + repeat(circle(d: 3.4 mm), at: deck_spots) }
+  bores = cut(bore_plan)
+  sketch nuts_low on plate.bottom { nuts = repeat(ngon(6, across: 5.7 mm), at: [[bx - hole_x / 2, -by + hole_y / 2], [bx + hole_x / 2, -by + hole_y / 2], [bx - hole_x / 2, -by - hole_y / 2], [bx + hole_x / 2, -by - hole_y / 2]]) }
+  board_nuts = cut(nuts_low, depth: 2.8 mm)
+  sketch heads_low on plate.bottom { heads = repeat(circle(d: 6.4 mm), at: [[65 mm, -32 mm], [65 mm, -100 mm]]) }
+  load_heads = cut(heads_low, depth: 2.2 mm)
+  sketch nuts_high on collars.end.near([44 mm, 50.4 mm, 12.4 mm]) { nuts = repeat(ngon(6, across: 5.7 mm), at: deck_spots) }
+  deck_nuts = cut(nuts_high, depth: 2.4 mm)
+
+  // Slots for cable ties, over the two fuse holders and along the cable bundle
+  sketch tie_plan on plate.top {
+    ties = repeat(rect(2 mm, 4.5 mm), at: [[-56 mm, 21 mm], [-56 mm, 43 mm], [-33 mm, 21 mm], [-33 mm, 43 mm], [8 mm, 20 mm], [8 mm, 42 mm], [31 mm, 20 mm], [31 mm, 42 mm]])
+    more = repeat(rect(4.5 mm, 2 mm), at: [[15 mm, 47 mm], [-5 mm, 47 mm]])
+  }
+  ties = cut(tie_plan)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame board = place(origin: [bx, by, 7 mm + floor_t + lift], z: [0, 0, 1], x: [1, 0, 0])
+  frame load_seat = place(origin: [65 mm, 66 mm, 7 mm + floor_t + 12 mm + 2.9 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame load_heads_at = place(load_heads.floor.near([65 mm, 32 mm, 9.2 mm]), at: [[65 mm, -32 mm], [65 mm, -100 mm]])
+  frame load_nuts_at = place(load_posts.end.near([65 mm, 36 mm, 22 mm]), at: load_spots)
+  // The second holder protects the fixed 12 V posts and the robot plug
+  frame fuse = place(plate.top, at: [[-42 mm, 32 mm], [22 mm, 31 mm]])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

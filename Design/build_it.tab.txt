@@ -1,0 +1,953 @@
+{
+ "title": "Build it",
+ "about": "Print the case, wire it and put it together",
+ "show": "build",
+ "format": "4.161",
+ "migratedFrom": "17ejuii=1n4hebm_nt93dn",
+ "buy": [
+  {
+   "name": "PETG filament",
+   "note": "About {(shell.mass + rear_shell.mass + deck.mass + panel.mass + front_frame.mass + rear_frame.mass) as mass} for the six parts. Black for the two frames and light gray for the panel gives the look shown. Not PLA: it softens in the warm air from the supply."
+  },
+  {
+   "name": "10 A blade fuses, same size as the holders",
+   "note": "Two 10 A, plus a spare: one protects the converter, one the 12 V posts and robot plug."
+  },
+  {
+   "name": "2 inline fuse holders with 5 A fuses",
+   "note": "For the 3.3 V and 5 V posts, one each. The 5 x 20 mm glass-fuse holder kit on your parts list covers these and the soldering station. Skip them if the 3.3 V and 5 V fuses on the breakout board are already 5 A or less. Your blade pair stays on the converter and the 12 V line."
+  },
+  {
+   "name": "16 AWG silicone wire, red and black",
+   "note": "3 m of each is plenty."
+  },
+  {
+   "name": "Thin hookup wire, 22 to 26 AWG",
+   "note": "60 cm, for the power switch. Jumper wire from your Arduino kit works."
+  },
+  {
+   "name": "Heat shrink tube, assorted"
+  },
+  {
+   "name": "Cable ties, 2.5 mm wide",
+   "note": "About 20."
+  }
+ ],
+ "tools": [
+  "Digital calipers",
+  "Multimeter",
+  "Soldering iron",
+  "Wire cutters and strippers",
+  "2 mm hex key",
+  "Phillips no. 2 screwdriver",
+  "Small flat screwdriver",
+  "Pliers",
+  "Deburring tool"
+ ],
+ "before": [
+  {
+   "title": "Read this about the supply",
+   "note": "Never open the Dell's metal case, even unplugged: parts inside can hold a dangerous charge.\nUse one with an undamaged case and cord.\nKeep it unplugged for every step until First power-up.\nLeave its red voltage switch on 115."
+  },
+  {
+   "title": "Measure before you print",
+   "note": "Dell supply: the case is drawn for {rear_frame.back_w as length} by {rear_frame.back_h as length} at the back and {rear_shell.supply_depth as length} deep.\nBinding post thread: the holes are {panel.post_d as length}.\nPower rocker: its cutout is {panel.switch_w as length} by {panel.switch_h as length}. Its body must pass and its clips catch.\nBoard screw holes, center to center: {deck.hole_x as length} by {deck.hole_y as length}.\nConverter body behind its rim: must pass {panel.window_w as length} by {panel.window_h as length}.\nUSB socket: its body must pass the {shell.usb_d as length} roof hole, and its nut must reach past the {shell.wall as length} roof.\nIf one differs, change that size in the design first."
+  },
+  {
+   "title": "Print the front panel first",
+   "note": "Try a post, the converter, the rocker and a screw in it before you print the big shells."
+  }
+ ],
+ "steps": [
+  {
+   "title": "Clean up the prints",
+   "note": "Scrape the edges, and check that an M3 screw drops through every small hole.\nThe two 2.9 mm holes in the supply shell's top bevels stay tight on purpose.",
+   "show": [
+    "shell",
+    "rear_shell",
+    "deck",
+    "panel",
+    "front_frame",
+    "rear_frame"
+   ]
+  },
+  {
+   "title": "Fit the nuts to the deck",
+   "note": "Four go in from below, three into the collars on top. A bit of tape keeps the lower ones in.",
+   "moves": [
+    {
+     "add": "board_nuts",
+     "on": "deck",
+     "from": "-z",
+     "by": "press"
+    },
+    {
+     "add": "deck_nuts",
+     "on": "deck",
+     "from": "+z",
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Mount the breakout board",
+   "note": "Its output terminals face the notched front of the deck.\nSnug is enough: don't bend the board.\nLeave the board's own switch off. The front POWER rocker is wired across it.",
+   "moves": [
+    {
+     "add": "board",
+     "on": "deck",
+     "from": "+z"
+    },
+    {
+     "add": "board_screws",
+     "on": "board",
+     "from": "+z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Hang the load resistor",
+   "note": "Push the two long screws up from below and lock each with a nut.\nBend each resistor lead into a loop with pliers, drop it on, and add the second nut.\nThe body should hang clear of the plastic.",
+   "moves": [
+    {
+     "add": "load_screws",
+     "on": "deck",
+     "from": "-z"
+    },
+    {
+     "add": "load_nuts",
+     "on": "deck",
+     "from": "+z",
+     "by": "screw",
+     "with": "hand"
+    },
+    {
+     "add": "load_resistor",
+     "on": "load_nuts",
+     "from": "+z"
+    },
+    {
+     "add": "lead_nuts",
+     "on": "load_resistor",
+     "from": "+z",
+     "by": "screw",
+     "with": "hand"
+    }
+   ]
+  },
+  {
+   "title": "Tie down the fuse holders",
+   "note": "Two cable ties through the slots for each. The left one feeds the converter. The right one feeds the 12 V posts and the robot plug.\nLeave both 10 A fuses out for now.",
+   "moves": [
+    {
+     "add": "fuse",
+     "on": "deck",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Wire the resistor to 5 V",
+   "note": "One wire from the board's 5V terminal, one from the ground beside it. Either way round is fine.\nLoop the bare ends under the top nuts.\nUse 5 V, not 12 V: on 12 V it would run hot enough to soften the plastic.",
+   "wires": [
+    {
+     "color": [
+      "red",
+      "black"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "screw",
+      "screw"
+     ],
+     "from": [
+      [
+       "board",
+       "-18 mm",
+       "-22 mm",
+       "6 mm"
+      ],
+      [
+       "board",
+       "-8 mm",
+       "-22 mm",
+       "6 mm"
+      ]
+     ],
+     "to": [
+      [
+       "lead_nuts[0]",
+       "-3 mm",
+       0,
+       "1.2 mm"
+      ],
+      [
+       "lead_nuts[1]",
+       "-3 mm",
+       0,
+       "1.2 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Add wires for 3.3 V and 5 V",
+   "note": "Cut two red and two black wires, 25 cm long.\nScrew one pair into the board's 3.3V and ground, one into 5V and ground. Go by the labels printed on your board.\nSolder a 5 A inline fuse holder into each red, close to the board. Tag each pair with tape.\nLeave 12V and -12V on the board empty: the 12 V posts get their own feed.",
+   "show": [
+    "board"
+   ]
+  },
+  {
+   "title": "Add the power switch wires",
+   "note": "Solder two thin wires, 30 cm long, to the two pins of the board's switch.\nOnly the low-voltage on signal runs through them.",
+   "wires": [
+    {
+     "color": [
+      "white",
+      "white"
+     ],
+     "d": "1.5 mm",
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      [
+       "board",
+       "-48 mm",
+       "14 mm",
+       "12 mm"
+      ],
+      [
+       "board",
+       "-44 mm",
+       "14 mm",
+       "12 mm"
+      ]
+     ],
+     "to": [
+      [
+       "-70 mm",
+       "20 mm",
+       "40 mm"
+      ],
+      [
+       "-66 mm",
+       "20 mm",
+       "40 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Join the two shells",
+   "note": "Push the supply shell's sleeve all the way into the back of the front shell.\nPress four nuts into the pockets inside the sleeve, reaching in from the back.\nFour 16 mm screws go up from underneath. Two 10 mm screws go through the top bevels and cut their own thread.",
+   "moves": [
+    {
+     "add": "rear_shell",
+     "on": "shell",
+     "from": "+y"
+    },
+    {
+     "add": "join_nuts",
+     "on": "rear_shell",
+     "from": "+y",
+     "slide": [
+      0,
+      0,
+      "8 mm"
+     ],
+     "by": "press"
+    },
+    {
+     "add": "join_screws",
+     "on": "shell",
+     "from": "-z",
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "roof_screws[0]",
+     "on": "shell",
+     "from": [
+      0.7071,
+      0,
+      0.7071
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    },
+    {
+     "add": "roof_screws[1]",
+     "on": "shell",
+     "from": [
+      -0.7071,
+      0,
+      0.7071
+     ],
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Slide nuts into the back corners",
+   "note": "Each slides into its slot from the middle. A bit of tape holds it.\nDo this before the supply goes in, which blocks the slots.",
+   "moves": [
+    {
+     "add": [
+      "rear_nuts[0]",
+      "rear_nuts[2]"
+     ],
+     "on": "rear_shell",
+     "from": "+y",
+     "slide": [
+      "20 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "add": [
+      "rear_nuts[1]",
+      "rear_nuts[3]"
+     ],
+     "on": "rear_shell",
+     "from": "+y",
+     "slide": [
+      "-20 mm",
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Slide in the supply",
+   "note": "Back last, so the fan and power inlet face out. Its side grille can face either side gap.\nFeed its cables forward through the case and out of the front.\nPush it forward until it stops against the step in the floor.",
+   "moves": [
+    {
+     "add": "supply",
+     "on": "rear_shell",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Close the back",
+   "note": "The supply's back sits in the frame's recess. Add four 16 mm screws.\nThe fan, power inlet and switch must stay open. If any is covered, stop.",
+   "moves": [
+    {
+     "add": "rear_frame",
+     "on": "rear_shell",
+     "from": "+y"
+    },
+    {
+     "add": "rear_screws",
+     "on": "rear_frame",
+     "from": "+y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Connect the supply's cables",
+   "note": "Work in front of the case, with the deck lying there.\nPush the 24-pin plug into the board. It runs the board, the 3.3 V and 5 V posts, the load resistor and the POWER rocker.\nCPU plug (4 or 8 pins): cut it off. Join its yellows to the left fuse's lead, its blacks to a 40 cm black wire.\nSATA plugs: the Dell has four. If they sit on two cables, cut the plugs off both and join both yellows to the right fuse's lead, both blacks to a 40 cm black wire. Two wires share the robot's current. If all four are on one cable, use that one.\nSolder a 30 cm red wire to each fuse's free lead. Cover every joint with heat shrink, and tape each pair with its job.",
+   "wires": [
+    {
+     "color": [
+      "#3a3a3a"
+     ],
+     "d": "8 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      "supply",
+      "-81 mm",
+      "-6 mm",
+      "50 mm"
+     ],
+     "to": [
+      "board",
+      0,
+      "14 mm",
+      "15 mm"
+     ]
+    },
+    {
+     "color": [
+      "#e0c020"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "solder"
+     ],
+     "from": [
+      "supply",
+      "-81 mm",
+      "-6 mm",
+      "46 mm"
+     ],
+     "to": [
+      "fuse[0]",
+      "-25 mm",
+      0,
+      "6.5 mm"
+     ]
+    },
+    {
+     "color": [
+      "#e0c020"
+     ],
+     "d": "3 mm",
+     "ends": [
+      "attached",
+      "solder"
+     ],
+     "from": [
+      "supply",
+      "-81 mm",
+      "-6 mm",
+      "54 mm"
+     ],
+     "to": [
+      "fuse[1]",
+      "-25 mm",
+      0,
+      "6.5 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Slide the deck in from the front",
+   "note": "Fold the supply's spare cables into a side gap and tie them, away from the resistor. Tape over every unused plug.\nSlide the deck in between the corner blocks, with no wire trapped.",
+   "moves": [
+    {
+     "add": "deck",
+     "on": "shell",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Screw the deck down",
+   "note": "Three screws from underneath. Tip the shell on its side to reach them.",
+   "moves": [
+    {
+     "add": "deck_screws",
+     "on": "shell",
+     "from": "-z",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "Fit the posts to the panel",
+   "note": "Take the nuts and washers off, push each post in from the front, and refit them behind.\nBlack on the left, red on the right of each pair.",
+   "moves": [
+    {
+     "add": "black_posts",
+     "on": "panel",
+     "from": "-y",
+     "by": "screw",
+     "with": "wrench"
+    },
+    {
+     "add": "red_posts",
+     "on": "panel",
+     "from": "-y",
+     "by": "screw",
+     "with": "wrench"
+    }
+   ]
+  },
+  {
+   "title": "Clip in the converter",
+   "note": "Press it in from the front until its side clips catch.",
+   "moves": [
+    {
+     "add": "converter",
+     "on": "panel",
+     "from": "-y",
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Fit the rocker and robot lead",
+   "note": "Press the rocker into its cutout from the front until its clips catch.\nPush the bare end of your XT60 female pigtail in through the ROBOT hole.\nTie it to the collar behind with a cable tie through both slots, so a tug can't reach the solder joints.",
+   "moves": [
+    {
+     "add": "power_button",
+     "on": "panel",
+     "from": "-y",
+     "by": "press"
+    },
+    {
+     "add": "robot_lead",
+     "on": "panel",
+     "from": "-y"
+    }
+   ]
+  },
+  {
+   "title": "Fit the output capacitor",
+   "note": "Push it into the cup behind the OUTPUT posts.\nThe striped side's leg goes to the black post, the other to the red. Backwards, it can burst.\nSleeve both legs with heat shrink, then solder.",
+   "moves": [
+    {
+     "add": "output_capacitor",
+     "on": "panel",
+     "from": "+y"
+    }
+   ]
+  },
+  {
+   "title": "Wire the converter's output",
+   "note": "OUT+ to the red OUTPUT post, OUT- to the black.\nSolder quickly: a post held hot for long softens the panel.\nDon't join this black post to the other black ones: the converter's output isn't tied to the supply's ground.",
+   "wires": [
+    {
+     "color": [
+      "red",
+      "black"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "screw",
+      "solder"
+     ],
+     "from": [
+      [
+       "converter",
+       "27 mm",
+       "-8 mm",
+       "-36 mm"
+      ],
+      [
+       "converter",
+       "27 mm",
+       "-3 mm",
+       "-36 mm"
+      ]
+     ],
+     "to": [
+      [
+       "red_posts[3]",
+       0,
+       0,
+       "-20 mm"
+      ],
+      [
+       "black_posts[3]",
+       0,
+       0,
+       "-20 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wire the converter's input",
+   "note": "Lay the panel face down in front of the shell.\nThe red wire from the left fuse goes to IN+. The black one from the CPU plug goes to IN-.\nCheck both twice against the converter's own labels.",
+   "wires": [
+    {
+     "color": [
+      "red"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "attached",
+      "screw"
+     ],
+     "from": [
+      "fuse[0]",
+      "25 mm",
+      0,
+      "6.5 mm"
+     ],
+     "to": [
+      "converter",
+      "27 mm",
+      "8 mm",
+      "-36 mm"
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "attached",
+      "screw"
+     ],
+     "from": [
+      "supply",
+      "-81 mm",
+      "-6 mm",
+      "50 mm"
+     ],
+     "to": [
+      "converter",
+      "27 mm",
+      "3 mm",
+      "-36 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wire the fixed outputs",
+   "note": "3.3 V and 5 V: match each tagged pair to its name on the panel, red to red post, black to black.\n12 V: the red wire from the right fuse goes to the red 12V post, the SATA blacks' wire to its black post. Solder the robot lead's red and black to the same two posts.\nSlide heat shrink on first, solder, then cover the joints.",
+   "wires": [
+    {
+     "color": [
+      "red",
+      "black"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "screw",
+      "solder"
+     ],
+     "from": [
+      [
+       "board",
+       "-44 mm",
+       "-22 mm",
+       "6 mm"
+      ],
+      [
+       "board",
+       "-34 mm",
+       "-22 mm",
+       "6 mm"
+      ]
+     ],
+     "to": [
+      [
+       "red_posts[0]",
+       0,
+       0,
+       "-20 mm"
+      ],
+      [
+       "black_posts[0]",
+       0,
+       0,
+       "-20 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "red",
+      "black"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "screw",
+      "solder"
+     ],
+     "from": [
+      [
+       "board",
+       "-18 mm",
+       "-22 mm",
+       "6 mm"
+      ],
+      [
+       "board",
+       "-8 mm",
+       "-22 mm",
+       "6 mm"
+      ]
+     ],
+     "to": [
+      [
+       "red_posts[1]",
+       0,
+       0,
+       "-20 mm"
+      ],
+      [
+       "black_posts[1]",
+       0,
+       0,
+       "-20 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "red"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "attached",
+      "solder"
+     ],
+     "from": [
+      "fuse[1]",
+      "25 mm",
+      0,
+      "6.5 mm"
+     ],
+     "to": [
+      "red_posts[2]",
+      0,
+      0,
+      "-20 mm"
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "attached",
+      "solder"
+     ],
+     "from": [
+      "supply",
+      "-81 mm",
+      "-6 mm",
+      "54 mm"
+     ],
+     "to": [
+      "black_posts[2]",
+      0,
+      0,
+      "-20 mm"
+     ]
+    },
+    {
+     "color": [
+      "red",
+      "black"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      [
+       "robot_lead",
+       "-2 mm",
+       0,
+       "-18 mm"
+      ],
+      [
+       "robot_lead",
+       "2 mm",
+       0,
+       "-18 mm"
+      ]
+     ],
+     "to": [
+      [
+       "red_posts[2]",
+       0,
+       0,
+       "-14 mm"
+      ],
+      [
+       "black_posts[2]",
+       0,
+       0,
+       "-14 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fit the USB charger in the roof",
+   "note": "Unscrew its plastic nut, drop the socket into the roof hole from above with the cap's hinge toward the back, and tighten the nut from inside through the open front. Hand tight is enough.\nCut a red and a black wire, 35 cm long. Solder or crimp them to its two tabs, red to the tab marked + on yours, and run them down to the 12 V posts.\nSolder them to the red and black 12V posts along with the robot lead. The socket then runs from the right 10 A fuse, and turns off with the POWER rocker.",
+   "moves": [
+    {
+     "add": "usb_charger",
+     "on": "shell",
+     "from": "+z",
+     "by": "screw"
+    }
+   ],
+   "wires": [
+    {
+     "color": [
+      "red"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      "usb_charger",
+      "5 mm",
+      0,
+      "-52 mm"
+     ],
+     "to": [
+      "red_posts[2]",
+      0,
+      0,
+      "-20 mm"
+     ]
+    },
+    {
+     "color": [
+      "black"
+     ],
+     "d": "2.5 mm",
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      "usb_charger",
+      "-5 mm",
+      0,
+      "-52 mm"
+     ],
+     "to": [
+      "black_posts[2]",
+      0,
+      0,
+      "-20 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Wire the power rocker",
+   "note": "Solder the two thin wires to the rocker's pins. Either way round is fine.\nSlide heat shrink on first, then cover each joint.",
+   "wires": [
+    {
+     "color": [
+      "white",
+      "white"
+     ],
+     "d": "1.5 mm",
+     "ends": [
+      "solder",
+      "solder"
+     ],
+     "from": [
+      [
+       "board",
+       "-48 mm",
+       "14 mm",
+       "12 mm"
+      ],
+      [
+       "board",
+       "-44 mm",
+       "14 mm",
+       "12 mm"
+      ]
+     ],
+     "to": [
+      [
+       "power_button",
+       0,
+       "-4 mm",
+       "-18 mm"
+      ],
+      [
+       "power_button",
+       0,
+       "4 mm",
+       "-18 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Check for shorts, still unplugged",
+   "note": "Set the multimeter to continuity and touch red to black on each pair of posts, across the robot plug, and across the USB socket's two tabs.\nA short blip is fine. A steady beep means a short: find it before you go on.\nThen tug every wire, and put in both 10 A fuses and both 5 A fuses.",
+   "show": [
+    "panel"
+   ]
+  },
+  {
+   "title": "Slide nuts into the corners",
+   "note": "Each slides into its slot from the middle. A bit of tape holds it.",
+   "moves": [
+    {
+     "add": [
+      "panel_nuts[0]",
+      "panel_nuts[2]"
+     ],
+     "on": "shell",
+     "from": "-y",
+     "slide": [
+      "-20 mm",
+      0,
+      0
+     ]
+    },
+    {
+     "add": [
+      "panel_nuts[1]",
+      "panel_nuts[3]"
+     ],
+     "on": "shell",
+     "from": "-y",
+     "slide": [
+      "20 mm",
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Close the front",
+   "note": "Fold the wires in loosely, clear of the resistor and vents.\nPut the panel on the shell, then slide the front frame over both.\nAdd four 16 mm screws, one in each corner.\nLift the robot lead's plug up through the frame as it goes on.",
+   "moves": [
+    {
+     "add": "panel",
+     "on": "shell",
+     "from": "-y"
+    },
+    {
+     "add": "front_frame",
+     "on": "panel",
+     "from": "-y"
+    },
+    {
+     "add": "panel_screws",
+     "on": "front_frame",
+     "from": "-y",
+     "by": "screw",
+     "with": "hex_key"
+    }
+   ]
+  },
+  {
+   "title": "First power-up",
+   "note": "With nothing on the posts, plug in and flip POWER on. Smoke, smell or no fan: pull the plug.\nHold a strip of paper at the back: air should blow out. If it's pulled in instead, stop and tell Claude.\nMeasure each fixed pair: about 3.3, 5 and 12 V, and 12 V at the robot plug with the right polarity.\nSet OUTPUT to 5 V and measure that too.\nFlip POWER off: the fan stops, but the supply still holds a small standby voltage. Unplug it to switch it fully off."
+  },
+  {
+   "title": "Set limits and watch it",
+   "note": "In the converter's menu, cap the output at 5 A and 80 W.\nThe fixed posts have no current limit, only fuses. Bring up a new board on OUTPUT first, with a low limit.\nKeep 5 cm clear behind the case, so the supply's fan can blow out.\nStay with it for the first hour, and feel the case for hot spots."
+  }
+ ],
+ "flexible": [
+  "robot_lead"
+ ]
+}

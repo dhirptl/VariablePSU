@@ -1,0 +1,104 @@
+partdown 3
+part "Front shell" {
+  material "PETG"
+  color "#6b7076"
+  made by print(walls: 6, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  // why: wide enough for the Dell supply with a 14 mm air and cable gap on each side
+  param width: length = 186 mm "Outside width"
+  param height: length = 107 mm "Height above the runners"
+  param depth: length = 137 mm "Depth at the floor"
+  param wall: length = 3.6 mm in 2.4..4 mm "Wall thickness"
+  // why: thicker than the walls, because the supply shell levers on it when the unit is lifted
+  param floor_t: length = 4 mm in 3..5 mm "Floor thickness"
+  param foot: length = 3 mm in 3..8 mm "Runner height"
+  param vent: length = 3.6 mm in 2..4 mm "Vent slot width"
+  param bevel_top: length = 8.5 mm in 6..9 mm "Bevel on the top edges"
+  param bevel_low: length = 5 mm in 4..7 mm "Bevel on the bottom edges"
+  // rough: the USB socket's seller says to drill 30 mm. Check yours before printing
+  param usb_d: length = 30.4 mm in 28..32 mm "USB socket hole"
+
+  let half_w = width / 2
+  let top_z = foot + height
+  // How much shorter a bevel gets on the inside of an even wall
+  let k = wall * (2 - sqrt(2))
+  let oct = formula(w, lo, hi, ct, cb, is: polygon([[-w + cb, lo], [w - cb, lo], [w, lo + cb], [w, hi - ct], [w - ct, hi], [-w + ct, hi], [-w, hi - ct], [-w, lo + cb]]))
+  // why: the inside corners are round because sharp ones cracked in the lifting test
+  // The tube behind the front panel, on two runners. The supply shell plugs into its back
+  sketch tube_plan on xz(-depth) {
+    outer = oct(half_w, foot, top_z, bevel_top, bevel_low)
+    inner = round(oct(half_w - wall, foot + floor_t, top_z - wall, bevel_top - k, bevel_low - k - (floor_t - wall)), 2 mm)
+    runner = polygon([[half_w - 13 mm, foot + 0.5 mm], [half_w - 11.5 mm, 0], [half_w - 7.5 mm, 0], [half_w - 6 mm, foot + 1.5 mm], [half_w - 6 mm, foot + 4 mm], [half_w - 13 mm, foot + 4 mm]])
+    outline = outer + runner + mirror(runner, across: y) - inner
+  }
+  tube = extrude(tube_plan, depth)
+
+  // why: a thicker floor where the supply shell joins, since the supply levers on it when the unit is lifted
+  sketch pad_plan on xz(-depth) { pad = polygon([[-half_w + 7 mm, foot + 1 mm], [-half_w + 11 mm, -1 mm], [half_w - 11 mm, -1 mm], [half_w - 7 mm, foot + 1 mm]]) }
+  pad = extrude(pad_plan, 43 mm)
+
+  // Corner blocks that take the panel screws. Their backs slope so they print without supports
+  sketch block_plan on yz(width / 2 - wall - 12 mm) {
+    low = polygon([[0, foot + 1 mm], [0, 19 mm], [11 mm, 19 mm], [25 mm, foot + 1 mm]])
+    high = polygon([[0, 92.5 mm], [11 mm, 92.5 mm], [26.5 mm, 108 mm], [0, 108 mm]])
+  }
+  blocks = extrude(block_plan, 13 mm)
+  sketch block_plan_left on yz(-width / 2 + wall - 1 mm) {
+    low = polygon([[0, foot + 1 mm], [0, 19 mm], [11 mm, 19 mm], [25 mm, foot + 1 mm]])
+    high = polygon([[0, 92.5 mm], [11 mm, 92.5 mm], [26.5 mm, 108 mm], [0, 108 mm]])
+  }
+  blocks_left = extrude(block_plan_left, 13 mm)
+
+  // Trims the blocks to the beveled outline
+  sketch trim_plan on xz { outline = oct(half_w, foot, top_z, bevel_top, bevel_low) + rect(width - 12 mm, 24 mm, center: [0, 10 mm]) }
+  trim = cut(trim_plan, outside: true)
+  // The runners stop short so the front frame can slide over the end
+  sketch runner_plan on xz { gap = rect(width, foot, center: [0, foot / 2]) }
+  runner_ends = cut(runner_plan, depth: 9 mm)
+
+  frame face = place(origin: [0, 0, foot], z: [0, -1, 0], x: [1, 0, 0])
+  // Clearance holes for M3 panel screws
+  let screw_spots = [[half_w - 11 mm, 8.5 mm], [-half_w + 11 mm, 8.5 mm], [half_w - 11 mm, 96.5 mm], [-half_w + 11 mm, 96.5 mm]]
+  sketch screw_plan on face { holes = repeat(circle(d: 3.4 mm), at: screw_spots) }
+  screw_holes = cut(screw_plan, depth: 10 mm)
+
+  // Slots where the nuts slide in from the middle and cannot turn
+  sketch nut_plan on face {
+    slots = repeat(rect(11 mm, 5.8 mm, center: [0, 0]), at: [[half_w - 13.1 mm, 8.5 mm], [-half_w + 13.1 mm, 8.5 mm], [half_w - 13.1 mm, 96.5 mm], [-half_w + 13.1 mm, 96.5 mm]])
+  }
+  nut_slots = cut(nut_plan, depth: 2.8 mm, from: 4 mm)
+
+  // Slanted side vents in two bands. They need no supports with the shell on its back edge
+  let steps = plot(i, from: 0, to: 5, count: 6, at: [9 * i * 1 mm, 0])
+  sketch vent_plan on yz {
+    low_band = repeat(slot(from: [30 mm, 24 mm], to: [62 mm, 56 mm], width: vent), at: steps)
+    high_band = repeat(slot(from: [30 mm, 94 mm], to: [62 mm, 62 mm], width: vent), at: steps)
+  }
+  vents = cut(vent_plan)
+
+  // Holes for the deck screws and the screws that hold the supply shell, driven from underneath
+  let deck_spots = [[-44 mm, 46 mm], [44 mm, 46 mm], [-20 mm, 90 mm]]
+  // why: spread across the joint, since lifting the unit pulls hard on them
+  let join_spots = [[-70 mm, 127 mm], [-35 mm, 127 mm], [35 mm, 127 mm], [70 mm, 127 mm]]
+  sketch floor_plan on xy(foot + floor_t + 1 mm) { holes = repeat(circle(d: 3.4 mm), at: deck_spots) + repeat(circle(d: 3.4 mm), at: join_spots) }
+  floor_holes = cut(floor_plan, depth: floor_t + foot + 3 mm)
+
+  // why: two screws through the top bevels hold the supply shell's sleeve, so its weight doesn't pry up the roof when the unit is lifted
+  let bx_mid = half_w - bevel_top / 2
+  let bz_mid = top_z - bevel_top / 2
+  frame roof_right = place(origin: [bx_mid, 127 mm, bz_mid], z: [0.7071, 0, 0.7071], x: [0, 1, 0])
+  frame roof_left = place(origin: [-bx_mid, 127 mm, bz_mid], z: [-0.7071, 0, 0.7071], x: [0, 1, 0])
+  roof_hole_right = hole(roof_right, at: [0, 0], d: 3.4 mm, depth: wall + 1 mm)
+  roof_hole_left = hole(roof_left, at: [0, 0], d: 3.4 mm, depth: wall + 1 mm)
+
+  // The USB charger sits in the roof, left of center and clear of the hot load resistor, so it stays put whatever the front panel becomes
+  let usb_at = [-55 mm, 60 mm]
+  usb_hole = hole(tube.near([-55 mm, 60 mm, top_z]), at: usb_at, d: usb_d)
+  frame usb_seat = place(origin: [-55 mm, 60 mm, top_z], z: [0, 0, 1], x: [1, 0, 0])
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame deck_under = place(tube.bottom.near([0, 60 mm, foot]), at: [[-44 mm, 46 mm, foot], [44 mm, 46 mm, foot], [-20 mm, 90 mm, foot]])
+  frame join_under = place(pad.bottom, at: [[-70 mm, 127 mm, -1 mm], [-35 mm, 127 mm, -1 mm], [35 mm, 127 mm, -1 mm], [70 mm, 127 mm, -1 mm]])
+  frame print_bed = place(tube.start, at: [0, 0])
+}

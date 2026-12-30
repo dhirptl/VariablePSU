@@ -1,0 +1,23 @@
+partdown 3
+part "USB charger socket" {
+  // rough: a round 12-24 V car-style socket with a 30 W PD USB-C, a 20 W USB-C, a QC3.0 USB-A and a flip cap. Its seller lists no hole size; the 30 mm hole matches this style of socket. Its depth and flange are guesses from photos, so check yours with calipers
+  material "ABS"
+  color "#1f2124"
+  bought
+  designation "12-24 V USB socket, 30 W PD USB-C + 20 W USB-C + QC3.0 USB-A, about 30 mm hole"
+  mass 35 g
+  sketch flange_plan on xy { flange = circle(d: 40 mm) }
+  flange = extrude(flange_plan, 3 mm)
+  sketch face_plan on flange.top { face = circle(d: 26 mm) }
+  face = cut(face_plan, depth: 1 mm)
+  color face.floor "#0e2a4a"
+  sketch body_plan on xy { body = circle(d: 29 mm) }
+  body = extrude(body_plan, 46 mm, down: true)
+  // The plastic nut that clamps it from inside the roof
+  sketch nut_plan on xy(-3.8 mm) { nut = circle(d: 38 mm) - circle(d: 29 mm) }
+  nut = extrude(nut_plan, 6 mm, down: true)
+  sketch tab_plan on body.end { tabs = rect(6.3 mm, 0.8 mm, center: [-5 mm, 0]) + rect(6.3 mm, 0.8 mm, center: [5 mm, 0]) }
+  tabs = extrude(tab_plan, 8 mm)
+  color tabs "#d8b45a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

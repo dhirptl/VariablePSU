@@ -1,0 +1,44 @@
+partdown 3
+part "Dell supply" {
+  // rough: 150 x 86 x 140 mm is the sellers' size. The fan, inlet and grille are placed from photos, and may sit on the other side on yours
+  material "1018 steel"
+  color "#a3a8ad"
+  bought
+  designation "Dell B300NM-00 300 W ATX supply, 150 x 86 x {deep:mm} mm, already owned"
+  mass 1360 g
+  param deep: length = 140 mm in 125..160 mm "Depth"
+  sketch body_plan on xy { outline = rect(150 mm, deep, center: [0, deep / 2], corner: 1 mm) }
+  body = extrude(body_plan, 86 mm)
+
+  // The fan blows out through the back, on one half
+  sketch fan_plan on body.back { holes = repeat(rect(4.4 mm, 4.4 mm), at: spread(rect(74 mm, 74 mm, center: [35 mm, 44 mm]), step: 5.8 mm, margin: 2.4 mm)) }
+  fan_grille = cut(fan_plan, depth: 1.5 mm)
+  color fan_grille.floor "#1f2226"
+  // Power inlet, the red 115/230 V switch and the green test light on the other half
+  sketch inlet_plan on body.back { inlet = rect(30 mm, 24 mm, center: [-55 mm, 60 mm], corner: 2 mm) }
+  inlet = cut(inlet_plan, depth: 9 mm)
+  color inlet.floor "#18191b"
+  color inlet.walls "#18191b"
+  sketch pin_plan on inlet.floor { pins = rect(2 mm, 7 mm, center: [-46 mm, 62 mm]) + rect(2 mm, 7 mm, center: [-64 mm, 62 mm]) + rect(7 mm, 2 mm, center: [-55 mm, 54 mm]) }
+  pins = extrude(pin_plan, 5 mm)
+  color pins "#c9a84a"
+  sketch switch_plan on body.back { switch = rect(14 mm, 7 mm, center: [-55 mm, 34 mm], corner: 1 mm) }
+  switch = extrude(switch_plan, 2 mm)
+  color switch "#c23a2e"
+  sketch light_plan on body.back { light = circle(d: 5 mm, center: [-50 mm, 16 mm]) }
+  light = extrude(light_plan, 1 mm)
+  color light "#5fae55"
+  case_screws = hole(body.back, at: [[-70 mm, 6 mm], [70 mm, 6 mm], [-70 mm, 80 mm], [70 mm, 80 mm]], d: 3 mm, depth: 5 mm)
+
+  // The air goes in through this grille on one long side
+  sketch grille_plan on body.left { holes = repeat(rect(3.4 mm, 3.4 mm), at: spread(rect(112 mm, 68 mm, center: [-80 mm, 43 mm]), step: 4.8 mm, margin: 2 mm)) }
+  side_grille = cut(grille_plan, depth: 1.2 mm)
+  color side_grille.floor "#1f2226"
+  // The low-voltage cables leave through a grommet on the same side, near the front
+  sketch exit_plan on body.left { exit = circle(d: 18 mm, center: [-14 mm, 50 mm]) }
+  exit = cut(exit_plan, depth: 3 mm)
+  color exit.floor "#111111"
+  cables = tube(along: [[-72 mm, 14 mm, 50 mm], [-81 mm, 14 mm, 50 mm], [-81 mm, -6 mm, 50 mm]], d: 10 mm, bend: 6 mm)
+  color cables "#2a2a2a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

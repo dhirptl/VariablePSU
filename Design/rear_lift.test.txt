@@ -1,0 +1,67 @@
+{
+ "title": "Simulate lifting",
+ "format": "5.163",
+ "target": 3,
+ "maxDeflection": "2 mm",
+ "body": "rear_shell",
+ "inputs": [
+  "supply.mass + rear_frame.mass",
+  "rear_shell.plug",
+  "rear_shell.fit"
+ ],
+ "partMaterial": "PETG",
+ "madeFor": {
+  "loads": "source=d1p4zux62166136261;axis=z;parts=0ui5x,1,0 2blx4,1,0 7n5jg,1,1 8gzzg,1,0 97019,1,0 9ahhx,1,0 acm94,1,0 czyni,23,10 fefb0,1,1 gzcab,23,8 kqswl,1,1 mcpfy,4,0 npji3,2,0 qredu,4,0 qusya,1,0 tp2r7,1,0 y568m,1,0 yk7b0,1,0;7n5jg:contact=-93,93,-93,93 107,285,107,137 0,110,0,110;czyni:contact=-93,93,-91.9,-3.5,3.5,91.9 107,285,124.2,184.1,191.9,285 0,110,0,40.4,51.1,108.9;fefb0:contact=-93,93,-93,93 107,285,277,285 0,110,0,110;gzcab:contact=-93,93,-85.2,-85.2,-73.2,-38.2,31.8,66.8,78.8,78.8,-78.8,-78.8,-66.8,-31.8,38.2,73.2,85.2,85.2 107,285,124.3,124.3,124.3,124.3,278.4,278.4,278.4,278.4,129.8,129.8,129.8,129.8,280.8,280.8,280.8,280.8 0,110,8.8,8.8,9.4,9.4,9.4,9.4,96.8,96.8,11.8,11.8,11.8,11.8,14.3,14.3,102.3,102.3;kqswl:contact=-93,93,-86,75 107,285,141,285 0,110,7,93;7n5jg:material=PETG;czyni:material=304 stainless;gzcab:material=304 stainless;supply.mass + rear_frame.mass @ supply.mass:g1:1360 rear_frame.mass:g1:60.37547 @ supply.mass+rear_frame.mass=1420.375;rear_shell.plug @ rear_shell.plug:mm1:30 @ rear_shell.plug=30;rear_shell.fit @ rear_shell.fit:mm1:0.2 @ rear_shell.fit=0.2;fefb0:layout=23500,0,0,283.5,54,186,178,110;kqswl:layout=23800,0,-5.5,215,50,186,178,110;making=jl7rcx;weighed=o3hotl,jbqc2c 19360vu,qhhciq;#=12mux1t",
+  "touches": "0=1;0:7n5jg=1;0:czyni=1;0:gzcab=0.63;1=1;1:7n5jg=1;1:czyni=1;2=1;2:7n5jg=1;3=0.95;3:kqswl=0.95",
+  "strength": "formed=",
+  "answer": "source=d1p4zux62166136261;axis=z;solid=1813221280;strength=1191671744;up=[0,0,1];asked=4150153358;seconds=66"
+ },
+ "partBox": [
+  [-93,107,0],
+  [93,285,110]
+ ],
+ "partUp": [0,0,1],
+ "down": [0,0,-1],
+ "loadDuration": 0,
+ "allowances": [
+  {
+   "name": "warm, near the supply",
+   "strength": 0.8,
+   "stiffness": 0.85
+  }
+ ],
+ "clamps": [
+  {
+   "name": "Joint screws",
+   "faces": [
+    "join_holes hole [0,0,-1] from [-71.7,125.3,7.2] to [-68.3,128.7,9.4] 0t7z-lbb2-203-n870-96ml-@2qft",
+    "join_holes hole [0,0,-1] from [-36.7,125.3,7.2] to [-33.3,128.7,9.4] 0t7z-r8c9-203-5fsc-96ml-@yaqy",
+    "join_holes hole [0,0,-1] from [33.3,125.3,7.2] to [36.7,128.7,9.4] 0t7z-em1k-203-aj8f-n870-@u0uj",
+    "join_holes hole [0,0,-1] from [68.3,125.3,7.2] to [71.7,128.7,9.4] 0t7z-xpmj-203-96ml-n870-@zawk"
+   ]
+  },
+  {
+   "name": "Roof screws",
+   "faces": [
+    "roof_hole_left hole [0.71,0,-0.71] from [-87.09,125.55,99.77] to [-82.77,128.45,104.09] 0t7z-lpm3-156-@vdfe",
+    "roof_hole_right hole [-0.71,0,-0.71] from [82.77,125.55,99.77] to [87.09,128.45,104.09] 0t7z-lpm3-156-@hw73"
+   ]
+  },
+  {
+   "name": "Front shell floor",
+   "faces": [
+    "sleeve_tube flat [0,0,-1] from [-86.08,107.8,7.2] to [86.08,137,7.2] 0t7z-m3x4-99-vytj-@o2jx"
+   ],
+   "rests": true
+  }
+ ],
+ "forces": [
+  {
+   "name": "Supply",
+   "faces": [
+    "tube flat [0,0,1] from [-86.08,147,7] to [86.08,285,7] 0t7z-o4ff-97-4vz7-@tk88"
+   ],
+   "force": [0,0,"-13.9352496 N"]
+  }
+ ]
+}

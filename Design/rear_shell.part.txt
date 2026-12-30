@@ -1,0 +1,113 @@
+partdown 3
+part "Supply shell" {
+  use shell = part("shell.part")
+  material "PETG"
+  color "#6b7076"
+  // why: printed standing on its back end, so the vents, ribs and corner blocks need no supports
+  made by print(walls: 6, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: 140 mm is the seller's depth for the Dell B300NM-00. Measure yours
+  param supply_depth: length = 140 mm in 125..160 mm "Depth of the Dell supply"
+  param fit: length = 0.2 mm in 0.1..0.4 mm "Gap where it plugs into the front shell"
+  param plug: length = 30 mm in 12..40 mm "How far it plugs into the front shell"
+  param sleeve: length = 3.2 mm in 2..4 mm "Wall of the plug-in sleeve"
+
+  let half_w = shell.width / 2
+  let top_z = shell.foot + shell.height
+  let wall = shell.wall
+  let foot = shell.foot
+  let k = wall * (2 - sqrt(2))
+  let front = shell.depth
+  // The supply sits 10 mm behind the joint, and its back stands 2 mm proud into the rear frame
+  let back = front + 10 mm + supply_depth - 2 mm
+  let oct = formula(w, lo, hi, ct, cb, is: polygon([[-w + cb, lo], [w - cb, lo], [w, lo + cb], [w, hi - ct], [w - ct, hi], [-w + ct, hi], [-w, hi - ct], [-w, lo + cb]]))
+  let inside = formula(is: round(oct(half_w - wall, foot + shell.floor_t, top_z - wall, shell.bevel_top - k, shell.bevel_low - k - (shell.floor_t - wall)), 2 mm))
+
+  // The same tube as the front shell, so the two read as one case
+  sketch tube_plan on xz(-back) {
+    outer = oct(half_w, foot, top_z, shell.bevel_top, shell.bevel_low)
+    runner = polygon([[half_w - 13 mm, foot + 0.5 mm], [half_w - 11.5 mm, 0], [half_w - 7.5 mm, 0], [half_w - 6 mm, foot + 1.5 mm], [half_w - 6 mm, foot + 4 mm], [half_w - 13 mm, foot + 4 mm]])
+    outline = outer + runner + mirror(runner, across: y) - inside()
+  }
+  tube = extrude(tube_plan, back - front)
+
+  // A thicker collar inside the front end carries the sleeve. Its floor step also stops the supply sliding forward
+  sketch collar_plan on xz(-front - 10 mm) {
+    ring = inside() - offset(inside(), -fit - sleeve)
+    slab = rect(2 * half_w - 20 mm, sleeve + 1.6 mm + fit, center: [0, foot + shell.floor_t + (sleeve + 1.6 mm + fit) / 2])
+    outline = ring + slab
+  }
+  collar = extrude(collar_plan, 10 mm)
+  // why: a 45 degree step, so it prints with no supports with the shell standing on its back end
+  collar_step = chamfer(edges(collar.start, convex), sleeve)
+  // The sleeve that plugs into the back of the front shell
+  sketch sleeve_plan on xz(-front) {
+    ring = offset(inside(), -fit) - offset(inside(), -fit - sleeve)
+    slab = rect(2 * half_w - 30 mm, sleeve + 1.6 mm, center: [0, foot + shell.floor_t + fit + (sleeve + 1.6 mm) / 2])
+    outline = ring + slab
+  }
+  sleeve_tube = extrude(sleeve_plan, plug)
+  // why: a chamfered tip finds its way into the front shell
+  tip = chamfer(edges(sleeve_tube.end, sleeve_tube.sides), 0.8 mm)
+
+  // Screws come up through the front shell's floor into nuts sunk in the sleeve
+  let join_spots = [[-70 mm, 127 mm], [-35 mm, 127 mm], [35 mm, 127 mm], [70 mm, 127 mm]]
+  sketch join_plan on xy(foot + shell.floor_t + fit + sleeve + 2.6 mm) { holes = repeat(circle(d: 3.4 mm), at: join_spots) }
+  join_holes = cut(join_plan, depth: 6 mm)
+  sketch join_nut_plan on xy(foot + shell.floor_t + fit + sleeve + 1.6 mm) { nuts = repeat(ngon(6, across: 5.7 mm), at: join_spots) }
+  join_nuts = cut(join_nut_plan, depth: 2.6 mm)
+
+  // why: 2.9 mm holes, so the two roof screws cut their own thread and the sleeve can't rock before they take the load
+  let bx_mid = half_w - shell.bevel_top / 2
+  let bz_mid = top_z - shell.bevel_top / 2
+  frame roof_right = place(origin: [bx_mid, 127 mm, bz_mid], z: [0.7071, 0, 0.7071], x: [0, 1, 0])
+  frame roof_left = place(origin: [-bx_mid, 127 mm, bz_mid], z: [-0.7071, 0, 0.7071], x: [0, 1, 0])
+  roof_hole_right = hole(roof_right, at: [0, 0], d: 2.9 mm, depth: wall + fit + sleeve + 1 mm)
+  roof_hole_left = hole(roof_left, at: [0, 0], d: 2.9 mm, depth: wall + fit + sleeve + 1 mm)
+
+  // Corner blocks at the back take the rear frame's screws, the same way the front ones take the panel's
+  sketch block_plan on yz(half_w - wall - 12 mm) {
+    low = polygon([[back, foot + 1 mm], [back, 19 mm], [back - 11 mm, 19 mm], [back - 25 mm, foot + 1 mm]])
+    high = polygon([[back, 92.5 mm], [back - 11 mm, 92.5 mm], [back - 26.5 mm, 108 mm], [back, 108 mm]])
+  }
+  blocks = extrude(block_plan, 13 mm)
+  sketch block_plan_left on yz(-half_w + wall - 1 mm) {
+    low = polygon([[back, foot + 1 mm], [back, 19 mm], [back - 11 mm, 19 mm], [back - 25 mm, foot + 1 mm]])
+    high = polygon([[back, 92.5 mm], [back - 11 mm, 92.5 mm], [back - 26.5 mm, 108 mm], [back, 108 mm]])
+  }
+  blocks_left = extrude(block_plan_left, 13 mm)
+  sketch trim_plan on xz { outline = oct(half_w, foot, top_z, shell.bevel_top, shell.bevel_low) + rect(2 * half_w - 12 mm, 24 mm, center: [0, 10 mm]) }
+  trim = cut(trim_plan, outside: true)
+  // The runners stop short so the rear frame can slide over the end
+  sketch runner_plan on xz(-back + 9 mm) { gap = rect(2 * half_w, foot, center: [0, foot / 2]) }
+  runner_ends = cut(runner_plan, depth: 9 mm)
+
+  frame back_face = place(origin: [0, back, foot], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch screw_plan on back_face { holes = repeat(circle(d: 3.4 mm), at: shell.screw_spots) }
+  screw_holes = cut(screw_plan, depth: 13 mm)
+  sketch nut_plan on back_face {
+    slots = repeat(rect(11 mm, 5.8 mm, center: [0, 0]), at: [[half_w - 13.1 mm, 8.5 mm], [-half_w + 13.1 mm, 8.5 mm], [half_w - 13.1 mm, 96.5 mm], [-half_w + 13.1 mm, 96.5 mm]])
+  }
+  nut_slots = cut(nut_plan, depth: 2.8 mm, from: 4 mm)
+
+  // why: the supply's grille can face either side, so both sides get vents beside it
+  let steps = plot(i, from: 0, to: 9, count: 10, at: [9 * i * 1 mm, 0])
+  sketch vent_plan on yz {
+    low_band = repeat(slot(from: [front + 20 mm, 24 mm], to: [front + 52 mm, 56 mm], width: shell.vent), at: steps)
+    high_band = repeat(slot(from: [front + 20 mm, 94 mm], to: [front + 52 mm, 62 mm], width: shell.vent), at: steps)
+  }
+  vents = cut(vent_plan)
+
+  // Low ribs keep the supply centered, with an air and cable gap on each side
+  let rib_x = 75 mm + 0.8 mm + 1.5 mm
+  // why: their back ends slope, so they print with no supports
+  sketch rib_plan on yz(rib_x - 1.5 mm) { rib = polygon([[front + 20 mm, foot + shell.floor_t - 1 mm], [front + 20 mm, foot + shell.floor_t + 4 mm], [front + 76 mm, foot + shell.floor_t + 4 mm], [front + 81 mm, foot + shell.floor_t - 1 mm]]) }
+  ribs = extrude(rib_plan, 3 mm)
+  other_rib = mirror(ribs, across: yz)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame supply_seat = place(origin: [0, front + 10 mm, foot + shell.floor_t], z: [0, 0, 1], x: [1, 0, 0])
+  frame join_nuts_at = place(join_nuts.floor.near([35 mm, 127 mm, 10 mm]), at: [[-70 mm, 127 mm], [-35 mm, 127 mm], [35 mm, 127 mm], [70 mm, 127 mm]])
+  frame print_bed = place(tube.start, at: [0, 0])
+}

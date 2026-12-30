@@ -1,0 +1,50 @@
+partdown 3
+part "Rear frame" {
+  use shell = part("shell.part")
+  material "PETG"
+  color "#2c2e31"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param proud: length = 5 mm in 4..7 mm "How far it stands out at the sides"
+  param grip: length = 8 mm in 6..8.5 mm "How far it wraps the shell"
+  param foot_h: length = 6 mm in 4..12 mm "Foot height"
+  param plate_t: length = 5 mm in 4..6 mm "Back plate thickness"
+  // rough: the seller's size of the Dell's back. Measure yours
+  param back_w: length = 150 mm in 140..160 mm "Width of the supply's back"
+  param back_h: length = 86 mm in 80..95 mm "Height of the supply's back"
+  // why: only a thin lip covers the edge of the supply's back, so its fan, power inlet and switch stay open
+  param lip: length = 2.5 mm in 2..4 mm "Lip over the supply's back edge"
+
+  let half_w = shell.width / 2
+  let tall = shell.height
+  // Where the supply's back sits, measured up from the bottom of the shell tube
+  let mid = shell.floor_t + back_h / 2
+  let oct = formula(w, lo, hi, ct, cb, is: polygon([[-w + cb, lo], [w - cb, lo], [w, lo + cb], [w, hi - ct], [w - ct, hi], [-w + ct, hi], [-w, hi - ct], [-w, lo + cb]]))
+
+  // The same outline as the front frame, closed by a back plate
+  sketch ring_plan on xy(-grip) {
+    ring = oct(half_w + proud, -shell.foot, tall + 4 mm, 14 mm, 10 mm)
+    leg = polygon([[half_w - 46 mm, -shell.foot + 1 mm], [half_w - 42 mm, -shell.foot - foot_h], [half_w - 20 mm, -shell.foot - foot_h], [half_w - 14 mm, -shell.foot + 1 mm]])
+    outline = ring + leg + mirror(leg, across: y)
+  }
+  ring = extrude(ring_plan, grip + plate_t)
+  // The end of the supply shell sits in here
+  sketch pocket_plan on xy { pocket = oct(half_w + 0.35 mm, -0.35 mm, tall + 0.35 mm, shell.bevel_top, shell.bevel_low) }
+  pocket = cut(pocket_plan, depth: grip + 1 mm)
+
+  // The supply's back nests 2 mm into the plate, which holds it square
+  sketch nest_plan on xy(2 mm) { nest = rect(back_w + 1 mm, back_h + 1 mm, center: [0, mid], corner: 1 mm) }
+  nest = cut(nest_plan, depth: 2 mm)
+  // Everything on the supply's back stays open: fan exhaust, power inlet and voltage switch
+  sketch opening_plan on xy(plate_t + 1 mm) { opening = rect(back_w - 2 * lip, back_h - 2 * lip, center: [0, mid], corner: 2 mm) }
+  opening = cut(opening_plan, depth: plate_t + 2 mm)
+  // why: a soft edge round the opening, since a hand reaches past it for the power cord
+  soft = chamfer(edges(ring.end, opening.walls), 1 mm)
+
+  screws = hole(ring.end, at: shell.screw_spots, d: 3.4 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_heads = axis(screws, at: ring.end)
+  frame print_bed = place(ring.end, at: [0, 0])
+}

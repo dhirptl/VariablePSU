@@ -1,0 +1,14 @@
+partdown 3
+part "Robot lead" {
+  // rough: a red and black 14 AWG pair with an XT60 female plug on the end
+  material "Copper and silicone" (density: 3000 kg/m3)
+  color "#2a2a2a"
+  bought
+  designation "XT60 female plug with 10 cm 14 AWG leads"
+  mass 25 g
+  cable = tube(along: [[0, 0, -18 mm], [0, 0, 26 mm], [0, -14 mm, 26 mm]], d: 7 mm, bend: 8 mm)
+  sketch plug_plan on xz(14 mm) { plug = rect(16 mm, 8.5 mm, center: [0, 26 mm], corner: 1.5 mm) }
+  plug = extrude(plug_plan, 16 mm)
+  color plug "#e8c51b"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

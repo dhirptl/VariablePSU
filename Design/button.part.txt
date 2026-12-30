@@ -1,0 +1,19 @@
+partdown 3
+part "Power switch" {
+  // rough: a KCD1 2-pin mini rocker that snaps into a 13 x 19.5 mm cutout. Sizes differ a little by seller
+  material "Nylon"
+  color "#1f2124"
+  bought
+  designation "KCD1 2-pin mini rocker switch, 15 x 21 mm, snap-in"
+  mass 3 g
+  sketch bezel_plan on xy { bezel = rect(15 mm, 21 mm, corner: 1 mm) }
+  bezel = extrude(bezel_plan, 2 mm)
+  sketch rocker_plan on bezel.top { rocker = rect(11 mm, 16 mm, corner: 1 mm) }
+  rocker = extrude(rocker_plan, 2.5 mm)
+  sketch body_plan on xy { body = rect(12.8 mm, 19 mm) }
+  body = extrude(body_plan, 12 mm, down: true)
+  sketch pin_plan on body.end { pins = rect(4.8 mm, 0.8 mm, center: [0, -4 mm]) + rect(4.8 mm, 0.8 mm, center: [0, 4 mm]) }
+  pins = extrude(pin_plan, 7 mm)
+  color pins "#d8b45a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

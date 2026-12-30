@@ -1,0 +1,15 @@
+partdown 3
+part "Fuse holder" {
+  // rough: typical inline holder for a standard blade fuse
+  material "ABS"
+  color "#5a5a5a"
+  bought
+  designation "Inline blade fuse holder, medium, 14 AWG leads, 32 V"
+  mass 18 g
+  sketch body_plan on xy { body = rect(38 mm, 17 mm, corner: 4 mm) }
+  body = extrude(body_plan, 13 mm)
+  soft = fillet(edges(body.top, body.sides), 2 mm)
+  sketch neck_plan on yz { neck = rect(11 mm, 7 mm, center: [0, 6.5 mm], corner: 2 mm) }
+  neck = extrude(neck_plan, 50 mm, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

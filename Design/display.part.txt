@@ -1,0 +1,28 @@
+partdown 3
+part "XY-SK80H converter" {
+  // rough: sellers list 25 to 53 mm depth. 42 is kept clear behind the panel
+  material "ABS"
+  color "#5c5f63"
+  bought
+  designation "XY-SK80H buck-boost converter, 6-36 V in, 0.6-36 V out, 5 A, 80 W, 79 x 43 mm"
+  mass 97 g
+  sketch bezel_plan on xy { bezel = rect(79 mm, 43 mm, corner: 1.5 mm) }
+  bezel = extrude(bezel_plan, 3 mm)
+  bezel_rim = chamfer(edges(bezel.top, bezel.sides), 1 mm)
+  sketch body_plan on bezel.bottom { body = rect(71 mm, 38.8 mm) }
+  body = extrude(body_plan, 25 mm)
+  sketch sink_plan on body.end { sink = repeat(rect(2 mm, 32 mm), at: row(from: [-24 mm, 0], to: [12 mm, 0], count: 9)) + rect(40 mm, 3 mm, center: [-6 mm, 0]) }
+  sink = extrude(sink_plan, 17 mm)
+  sketch terminal_plan on body.end { terminals = rect(12 mm, 22 mm, center: [27 mm, 0]) }
+  terminals = extrude(terminal_plan, 11 mm)
+  // Screen on the left, buttons and knob on the right
+  sketch screen_plan on bezel.top { screen = rect(48 mm, 34 mm, center: [-12 mm, 0], corner: 1 mm) }
+  screen = cut(screen_plan, depth: 0.6 mm)
+  color screen.floor "#7fb8d6"
+  sketch knob_plan on bezel.top { knob = circle(d: 11 mm, center: [26 mm, -10 mm]) }
+  knob = extrude(knob_plan, 9 mm)
+  sketch key_plan on bezel.top { keys = circle(d: 6 mm, center: [21 mm, 11 mm]) + circle(d: 6 mm, center: [31 mm, 11 mm]) + circle(d: 6 mm, center: [26 mm, 3 mm]) }
+  keys = extrude(key_plan, 1.5 mm)
+  color knob "#e08a3c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

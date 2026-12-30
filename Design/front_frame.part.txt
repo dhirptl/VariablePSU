@@ -1,0 +1,37 @@
+partdown 3
+part "Front frame" {
+  use shell = part("shell.part")
+  use panel = part("panel.part")
+  material "PETG"
+  color "#2c2e31"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+
+  param proud: length = 5 mm in 4..7 mm "How far it stands out at the sides"
+  param lip: length = 3 mm in 2.4..5 mm "Lip over the panel"
+  param grip: length = 8 mm in 6..8.5 mm "How far it wraps the shell"
+  param foot_h: length = 6 mm in 4..12 mm "Foot height"
+
+  let half_w = shell.width / 2
+  let tall = shell.height
+  let oct = formula(w, lo, hi, ct, cb, is: polygon([[-w + cb, lo], [w - cb, lo], [w, lo + cb], [w, hi - ct], [w - ct, hi], [-w + ct, hi], [-w, hi - ct], [-w, lo + cb]]))
+
+  // The outline, with two feet that lift the unit so air can get under it
+  sketch ring_plan on xy(-grip) {
+    ring = oct(half_w + proud, -shell.foot, tall + 4 mm, 14 mm, 10 mm)
+    leg = polygon([[half_w - 46 mm, -shell.foot + 1 mm], [half_w - 42 mm, -shell.foot - foot_h], [half_w - 20 mm, -shell.foot - foot_h], [half_w - 14 mm, -shell.foot + 1 mm]])
+    outline = ring + leg + mirror(leg, across: y)
+  }
+  ring = extrude(ring_plan, grip + panel.thick + lip)
+  // The opening is beveled more, which leaves corners for the screws
+  sketch window_plan on xy { opening = oct(half_w - 5 mm, 5 mm, tall - 5 mm, 18 mm, 16 mm) }
+  window = cut(window_plan)
+  // The panel and the end of the shell sit in here
+  sketch pocket_plan on xy(panel.thick) { pocket = oct(half_w + 0.35 mm, -0.35 mm, tall + 0.35 mm, shell.bevel_top, shell.bevel_low) }
+  pocket = cut(pocket_plan, depth: grip + panel.thick + 1 mm)
+  screws = hole(ring.end, at: shell.screw_spots, d: 3.4 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_heads = axis(screws, at: ring.end)
+  frame print_bed = place(ring.end, at: [0, 0])
+}
