@@ -73,7 +73,16 @@ Digital calipers, multimeter, soldering iron, wire cutters and strippers, 2 mm h
 
 *With the shells hidden: the PSU standing on its side at the back, the deck with the breakout board standing upright on its own plate, two 10 A fuse holders and the 5 V load resistor, and the panel with the converter, posts, USB socket and output capacitor.*
 
-### 3. Cross section
+### 3. The electronics
+![Electronics](images/render_electronics.png)
+
+*The case and frames hidden, from four sides: the front panel with the converter, posts, USB socket, rocker and robot lead, the deck with the breakout board standing upright, and the Dell behind with its grille facing up.*
+
+![Electronics without the PSU](images/render_electronics_no_psu.png)
+
+*The same with the Dell hidden too: the converter and USB socket behind the panel, the breakout board on the deck's upright plate, and the load resistor hanging on its screws about 2.5 mm above the deck so it never touches the plastic.*
+
+### 4. Cross section
 ![Section](images/render_section.png)
 
 *A cut through the front shell, looking back. The breakout board stands on the deck's upright plate on the left, the fuse holders and load resistor sit on the deck, and the Dell stands behind. Spare cables tuck into the gap behind the board's plate.*
