@@ -87,21 +87,21 @@ Digital calipers, multimeter, soldering iron, wire cutters and strippers, 2 mm h
 
 *A cut through the front shell, looking back. The breakout board stands on the deck's upright plate on the left, the fuse holders and load resistor sit on the deck, and the Dell stands behind. Spare cables tuck into the gap behind the board's plate.*
 
-### 4. The donor PSU
+### 5. The donor PSU
 | Back | Side |
 |---|---|
 | ![PSU back](images/photo_psu_back.jpg) | ![PSU side](images/photo_psu_side.jpg) |
 
 *The Dell B300NM-00. Its fan is on the back face next to the IEC inlet, which is what made a fully enclosed case possible: the fan exhausts straight out the back frame and the case only needs side vents.*
 
-### 5. Breakout board test fit
+### 6. Breakout board test fit
 | Breakout board | On the PSU |
 |---|---|
 | ![Breakout](images/photo_breakout_board.jpg) | ![Breakout on PSU](images/photo_psu_with_breakout.jpg) |
 
 *The XH-M229 on the Dell's 24-pin plug. It has its own glass fuse on each rail, which is what the 3.3 V and 5 V posts lean on.*
 
-### 6. Parts haul
+### 7. Parts haul
 ![Parts](images/photo_parts_haul.jpg)
 
 *Everything from the AliExpress order laid out: SK80H, breakout board, binding posts, fuse holders, XT60 pigtails, load resistors, wire and the M3 kit.*
