@@ -18,14 +18,14 @@ part "Rear frame" {
 
   let half_w = shell.width / 2
   let tall = shell.height
-  // Where the supply's back sits, measured up from the bottom of the shell tube
-  let mid = shell.floor_t + back_h / 2
+  // Where the supply's back sits, measured up from the bottom of the shell tube. It stands on its side, so its long edge is upright
+  let mid = shell.floor_t + back_w / 2
   let oct = formula(w, lo, hi, ct, cb, is: polygon([[-w + cb, lo], [w - cb, lo], [w, lo + cb], [w, hi - ct], [w - ct, hi], [-w + ct, hi], [-w, hi - ct], [-w, lo + cb]]))
 
-  // The same outline as the front frame, closed by a back plate
+  // The same outline as the front frame, closed by a back plate. Its feet sit out at the corners too, so the tower is harder to tip
   sketch ring_plan on xy(-grip) {
     ring = oct(half_w + proud, -shell.foot, tall + 4 mm, 14 mm, 10 mm)
-    leg = polygon([[half_w - 46 mm, -shell.foot + 1 mm], [half_w - 42 mm, -shell.foot - foot_h], [half_w - 20 mm, -shell.foot - foot_h], [half_w - 14 mm, -shell.foot + 1 mm]])
+    leg = polygon([[half_w - 32 mm, -shell.foot + 1 mm], [half_w - 28 mm, -shell.foot - foot_h], [half_w - 8 mm, -shell.foot - foot_h], [half_w - 4 mm, -shell.foot + 1 mm]])
     outline = ring + leg + mirror(leg, across: y)
   }
   ring = extrude(ring_plan, grip + plate_t)
@@ -34,10 +34,10 @@ part "Rear frame" {
   pocket = cut(pocket_plan, depth: grip + 1 mm)
 
   // The supply's back nests 2 mm into the plate, which holds it square
-  sketch nest_plan on xy(2 mm) { nest = rect(back_w + 1 mm, back_h + 1 mm, center: [0, mid], corner: 1 mm) }
+  sketch nest_plan on xy(2 mm) { nest = rect(back_h + 1 mm, back_w + 1 mm, center: [0, mid], corner: 1 mm) }
   nest = cut(nest_plan, depth: 2 mm)
   // Everything on the supply's back stays open: fan exhaust, power inlet and voltage switch
-  sketch opening_plan on xy(plate_t + 1 mm) { opening = rect(back_w - 2 * lip, back_h - 2 * lip, center: [0, mid], corner: 2 mm) }
+  sketch opening_plan on xy(plate_t + 1 mm) { opening = rect(back_h - 2 * lip, back_w - 2 * lip, center: [0, mid], corner: 2 mm) }
   opening = cut(opening_plan, depth: plate_t + 2 mm)
   // why: a soft edge round the opening, since a hand reaches past it for the power cord
   soft = chamfer(edges(ring.end, opening.walls), 1 mm)

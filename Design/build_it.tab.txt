@@ -2,7 +2,7 @@
  "title": "Build it",
  "about": "Print the case, wire it and put it together",
  "show": "build",
- "format": "4.161",
+ "format": "4.163",
  "migratedFrom": "17ejuii=1n4hebm_nt93dn",
  "buy": [
   {
@@ -51,7 +51,7 @@
   },
   {
    "title": "Measure before you print",
-   "note": "Dell supply: the case is drawn for {rear_frame.back_w as length} by {rear_frame.back_h as length} at the back and {rear_shell.supply_depth as length} deep.\nBinding post thread: the holes are {panel.post_d as length}.\nPower rocker: its cutout is {panel.switch_w as length} by {panel.switch_h as length}. Its body must pass and its clips catch.\nBoard screw holes, center to center: {deck.hole_x as length} by {deck.hole_y as length}.\nConverter body behind its rim: must pass {panel.window_w as length} by {panel.window_h as length}.\nUSB socket: its body must pass the {shell.usb_d as length} roof hole, and its nut must reach past the {shell.wall as length} roof.\nIf one differs, change that size in the design first."
+   "note": "Dell supply: the case is drawn for {rear_frame.back_w as length} by {rear_frame.back_h as length} at the back and {rear_shell.supply_depth as length} deep.\nBinding post thread: the holes are {panel.post_d as length}.\nPower rocker: its cutout is {panel.switch_w as length} by {panel.switch_h as length}. Its body must pass and its clips catch.\nBoard screw holes, center to center: {deck.hole_x as length} by {deck.hole_y as length}.\nConverter body behind its rim: must pass {panel.window_w as length} by {panel.window_h as length}.\nUSB socket: its body must pass the {panel.usb_d as length} hole in the front panel, and its nut must reach past the {panel.thick as length} panel.\nIf one differs, change that size in the design first."
   },
   {
    "title": "Print the front panel first",
@@ -73,14 +73,8 @@
   },
   {
    "title": "Fit the nuts to the deck",
-   "note": "Four go in from below, three into the collars on top. A bit of tape keeps the lower ones in.",
+   "note": "Three nuts press into the collars on top of the deck, for the screws that hold it down later.",
    "moves": [
-    {
-     "add": "board_nuts",
-     "on": "deck",
-     "from": "-z",
-     "by": "press"
-    },
     {
      "add": "deck_nuts",
      "on": "deck",
@@ -91,19 +85,26 @@
   },
   {
    "title": "Mount the breakout board",
-   "note": "Its output terminals face the notched front of the deck.\nSnug is enough: don't bend the board.\nLeave the board's own switch off. The front POWER rocker is wired across it.",
+   "note": "Stand the board against the two ribs on the deck's upright plate, components facing in and its 24-pin socket toward the back.\nPush four 16 mm screws through its corner holes and the ribs, and put a nut on each behind the plate.\nSnug is enough: don't bend the board.\nLeave the board's own switch off. The front POWER rocker is wired across it.",
    "moves": [
     {
      "add": "board",
      "on": "deck",
-     "from": "+z"
+     "from": "+x"
     },
     {
      "add": "board_screws",
      "on": "board",
-     "from": "+z",
+     "from": "+x",
      "by": "screw",
      "with": "hex_key"
+    },
+    {
+     "add": "board_nuts",
+     "on": "deck",
+     "from": "-x",
+     "by": "screw",
+     "with": "hand"
     }
    ]
   },
@@ -139,7 +140,7 @@
   },
   {
    "title": "Tie down the fuse holders",
-   "note": "Two cable ties through the slots for each. The left one feeds the converter. The right one feeds the 12 V posts and the robot plug.\nLeave both 10 A fuses out for now.",
+   "note": "Both holders lie front to back on the deck, two cable ties through the slots for each. The left one feeds the converter. The right one feeds the 12 V posts, the robot plug and the USB socket.\nLeave both 10 A fuses out for now.",
    "moves": [
     {
      "add": "fuse",
@@ -230,14 +231,14 @@
      ],
      "to": [
       [
-       "-70 mm",
+       "24 mm",
        "20 mm",
-       "40 mm"
+       "36 mm"
       ],
       [
-       "-66 mm",
+       "28 mm",
        "20 mm",
-       "40 mm"
+       "36 mm"
       ]
      ]
     }
@@ -328,7 +329,7 @@
   },
   {
    "title": "Slide in the supply",
-   "note": "Back last, so the fan and power inlet face out. Its side grille can face either side gap.\nFeed its cables forward through the case and out of the front.\nPush it forward until it stops against the step in the floor.",
+   "note": "Stand it on its long side, with its side grille facing up and its cables at the top front. Back last, so the fan and power inlet face out.\nFeed its cables forward along the roof and out of the front.\nPush it forward until it stops against the step in the floor. The low ribs keep it centered.",
    "moves": [
     {
      "add": "supply",
@@ -429,7 +430,7 @@
   },
   {
    "title": "Slide the deck in from the front",
-   "note": "Fold the supply's spare cables into a side gap and tie them, away from the resistor. Tape over every unused plug.\nSlide the deck in between the corner blocks, with no wire trapped.",
+   "note": "Tuck the supply's spare cables into the gap between the board's upright plate and the left wall, and tie them, away from the resistor. Tape over every unused plug.\nSlide the deck in past the corner blocks, upright plate on the left, with no wire trapped.",
    "moves": [
     {
      "add": "deck",
@@ -774,13 +775,13 @@
    ]
   },
   {
-   "title": "Fit the USB charger in the roof",
-   "note": "Unscrew its plastic nut, drop the socket into the roof hole from above with the cap's hinge toward the back, and tighten the nut from inside through the open front. Hand tight is enough.\nCut a red and a black wire, 35 cm long. Solder or crimp them to its two tabs, red to the tab marked + on yours, and run them down to the 12 V posts.\nSolder them to the red and black 12V posts along with the robot lead. The socket then runs from the right 10 A fuse, and turns off with the POWER rocker.",
+   "title": "Fit the USB socket in the panel",
+   "note": "Unscrew its plastic nut, push the socket into the round hole from the front with the cap's hinge on top, and tighten the nut from behind. Hand tight is enough.\nCut a red and a black wire, 25 cm long. Solder or crimp them to its two tabs, red to the tab marked + on yours.\nSolder them to the red and black 12V posts along with the robot lead. The socket then runs from the right 10 A fuse, and turns off with the POWER rocker.",
    "moves": [
     {
      "add": "usb_charger",
-     "on": "shell",
-     "from": "+z",
+     "on": "panel",
+     "from": "-y",
      "by": "screw"
     }
    ],

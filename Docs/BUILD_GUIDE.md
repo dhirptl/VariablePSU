@@ -1,12 +1,12 @@
 # Build guide
 
-These are the build steps from the design's own "Build it" plan, in order. Every step assumes the supply is **unplugged** until *First power-up*.
+These are the build steps from the design's own "Build it" plan for the tower case, in order. Every step assumes the supply is **unplugged** until *First power-up*.
 
 ## Before you start
 
 - **Never open the Dell's metal case**, even unplugged: parts inside can hold a dangerous charge. Use a supply with an undamaged case and cord, and leave its red voltage switch on 115.
-- **Measure before you print.** The case is drawn around the Dell B300NM-00 (about 150 x 86 mm at the back, 140 mm deep), 4 mm binding posts, a KCD1 rocker (13 x 19.5 mm cutout), the XY-SK80H module and a 30 mm round USB socket. If any of your parts differ, change that size in `Design/` first.
-- **Print the front panel first** and test-fit a post, the converter, the rocker and a screw before printing the big shells.
+- **Measure before you print.** The case is drawn around the Dell B300NM-00 standing on its side (86 x 150 mm at the back, 140 mm deep), 4 mm binding posts (7 mm holes), a KCD1 rocker (13 x 19.5 mm cutout), the XY-SK80H module (71.7 x 39.4 mm window), the XH-M229 board (holes 121 x 41.5 mm apart) and a round USB socket (30.4 mm hole). If any of your parts differ, change that size in `Design/` first.
+- **Print the front panel first** and test-fit a post, the converter, the rocker, the USB socket and a screw before printing the big shells.
 
 ## Tools
 
@@ -29,11 +29,12 @@ These are the build steps from the design's own "Build it" plan, in order. Every
 
 ### 2. Fit the nuts to the deck
 
-- Four go in from below, three into the collars on top. A bit of tape keeps the lower ones in.
+- Three nuts press into the collars on top of the deck, for the screws that hold it down later.
 
 ### 3. Mount the breakout board
 
-- Its output terminals face the notched front of the deck.
+- Stand the board against the two ribs on the deck's upright plate, components facing in and its 24-pin socket toward the back.
+- Push four 16 mm screws through its corner holes and the ribs, and put a nut on each behind the plate.
 - Snug is enough: don't bend the board.
 - Leave the board's own switch off. The front POWER rocker is wired across it.
 
@@ -45,7 +46,7 @@ These are the build steps from the design's own "Build it" plan, in order. Every
 
 ### 5. Tie down the fuse holders
 
-- Two cable ties through the slots for each. The left one feeds the converter. The right one feeds the 12 V posts and the robot plug.
+- Both holders lie front to back on the deck, two cable ties through the slots for each. The left one feeds the converter. The right one feeds the 12 V posts, the robot plug and the USB socket.
 - Leave both 10 A fuses out for now.
 
 ### 6. Wire the resistor to 5 V
@@ -79,9 +80,9 @@ These are the build steps from the design's own "Build it" plan, in order. Every
 
 ### 11. Slide in the supply
 
-- Back last, so the fan and power inlet face out. Its side grille can face either side gap.
-- Feed its cables forward through the case and out of the front.
-- Push it forward until it stops against the step in the floor.
+- Stand it on its long side, with its side grille facing up and its cables at the top front. Back last, so the fan and power inlet face out.
+- Feed its cables forward along the roof and out of the front.
+- Push it forward until it stops against the step in the floor. The low ribs keep it centered.
 
 ### 12. Close the back
 
@@ -98,8 +99,8 @@ These are the build steps from the design's own "Build it" plan, in order. Every
 
 ### 14. Slide the deck in from the front
 
-- Fold the supply's spare cables into a side gap and tie them, away from the resistor. Tape over every unused plug.
-- Slide the deck in between the corner blocks, with no wire trapped.
+- Tuck the supply's spare cables into the gap between the board's upright plate and the left wall, and tie them, away from the resistor. Tape over every unused plug.
+- Slide the deck in past the corner blocks, upright plate on the left, with no wire trapped.
 
 ### 15. Screw the deck down
 
@@ -144,10 +145,10 @@ These are the build steps from the design's own "Build it" plan, in order. Every
 - 12 V: the red wire from the right fuse goes to the red 12V post, the SATA blacks' wire to its black post. Solder the robot lead's red and black to the same two posts.
 - Slide heat shrink on first, solder, then cover the joints.
 
-### 23. Fit the USB charger in the roof
+### 23. Fit the USB socket in the panel
 
-- Unscrew its plastic nut, drop the socket into the roof hole from above with the cap's hinge toward the back, and tighten the nut from inside through the open front. Hand tight is enough.
-- Cut a red and a black wire, 35 cm long. Solder or crimp them to its two tabs, red to the tab marked + on yours, and run them down to the 12 V posts.
+- Unscrew its plastic nut, push the socket into the round hole from the front with the cap's hinge on top, and tighten the nut from behind. Hand tight is enough.
+- Cut a red and a black wire, 25 cm long. Solder or crimp them to its two tabs, red to the tab marked + on yours.
 - Solder them to the red and black 12V posts along with the robot lead. The socket then runs from the right 10 A fuse, and turns off with the POWER rocker.
 
 ### 24. Wire the power rocker

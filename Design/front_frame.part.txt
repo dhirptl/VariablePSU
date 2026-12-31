@@ -16,10 +16,10 @@ part "Front frame" {
   let tall = shell.height
   let oct = formula(w, lo, hi, ct, cb, is: polygon([[-w + cb, lo], [w - cb, lo], [w, lo + cb], [w, hi - ct], [w - ct, hi], [-w + ct, hi], [-w, hi - ct], [-w, lo + cb]]))
 
-  // The outline, with two feet that lift the unit so air can get under it
+  // The outline, with two feet that lift the unit so air can get under it. They sit out at the corners, since the tall, narrow tower tips more easily than a low box
   sketch ring_plan on xy(-grip) {
     ring = oct(half_w + proud, -shell.foot, tall + 4 mm, 14 mm, 10 mm)
-    leg = polygon([[half_w - 46 mm, -shell.foot + 1 mm], [half_w - 42 mm, -shell.foot - foot_h], [half_w - 20 mm, -shell.foot - foot_h], [half_w - 14 mm, -shell.foot + 1 mm]])
+    leg = polygon([[half_w - 32 mm, -shell.foot + 1 mm], [half_w - 28 mm, -shell.foot - foot_h], [half_w - 8 mm, -shell.foot - foot_h], [half_w - 4 mm, -shell.foot + 1 mm]])
     outline = ring + leg + mirror(leg, across: y)
   }
   ring = extrude(ring_plan, grip + panel.thick + lip)

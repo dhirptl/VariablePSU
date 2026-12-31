@@ -13,8 +13,8 @@ part "USB charger socket" {
   color face.floor "#0e2a4a"
   sketch body_plan on xy { body = circle(d: 29 mm) }
   body = extrude(body_plan, 46 mm, down: true)
-  // The plastic nut that clamps it from inside the roof
-  sketch nut_plan on xy(-3.8 mm) { nut = circle(d: 38 mm) - circle(d: 29 mm) }
+  // The plastic nut that clamps it from behind the front panel
+  sketch nut_plan on xy(-4.2 mm) { nut = circle(d: 38 mm) - circle(d: 29 mm) }
   nut = extrude(nut_plan, 6 mm, down: true)
   sketch tab_plan on body.end { tabs = rect(6.3 mm, 0.8 mm, center: [-5 mm, 0]) + rect(6.3 mm, 0.8 mm, center: [5 mm, 0]) }
   tabs = extrude(tab_plan, 8 mm)

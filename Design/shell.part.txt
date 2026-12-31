@@ -4,10 +4,10 @@ part "Front shell" {
   color "#6b7076"
   made by print(walls: 6, infill: 60)
   or made by print(process: "SLS"), material "PA12"
-
+  // why: the Dell stands on its side, so the case is a tower: wide enough for its 86 mm side plus a 13 mm air and cable gap each side, and the corner screws clear its back plate
   // why: wide enough for the Dell supply with a 14 mm air and cable gap on each side
-  param width: length = 186 mm "Outside width"
-  param height: length = 107 mm "Height above the runners"
+  param width: length = 120 mm "Outside width"
+  param height: length = 172 mm "Height above the runners"
   param depth: length = 137 mm "Depth at the floor"
   param wall: length = 3.6 mm in 2.4..4 mm "Wall thickness"
   // why: thicker than the walls, because the supply shell levers on it when the unit is lifted
@@ -17,8 +17,7 @@ part "Front shell" {
   param bevel_top: length = 8.5 mm in 6..9 mm "Bevel on the top edges"
   param bevel_low: length = 5 mm in 4..7 mm "Bevel on the bottom edges"
   // rough: the USB socket's seller says to drill 30 mm. Check yours before printing
-  param usb_d: length = 30.4 mm in 28..32 mm "USB socket hole"
-
+  
   let half_w = width / 2
   let top_z = foot + height
   // How much shorter a bevel gets on the inside of an even wall
@@ -41,12 +40,12 @@ part "Front shell" {
   // Corner blocks that take the panel screws. Their backs slope so they print without supports
   sketch block_plan on yz(width / 2 - wall - 12 mm) {
     low = polygon([[0, foot + 1 mm], [0, 19 mm], [11 mm, 19 mm], [25 mm, foot + 1 mm]])
-    high = polygon([[0, 92.5 mm], [11 mm, 92.5 mm], [26.5 mm, 108 mm], [0, 108 mm]])
+    high = polygon([[0, top_z - 17.5 mm], [11 mm, top_z - 17.5 mm], [26.5 mm, top_z - 2 mm], [0, top_z - 2 mm]])
   }
   blocks = extrude(block_plan, 13 mm)
   sketch block_plan_left on yz(-width / 2 + wall - 1 mm) {
     low = polygon([[0, foot + 1 mm], [0, 19 mm], [11 mm, 19 mm], [25 mm, foot + 1 mm]])
-    high = polygon([[0, 92.5 mm], [11 mm, 92.5 mm], [26.5 mm, 108 mm], [0, 108 mm]])
+    high = polygon([[0, top_z - 17.5 mm], [11 mm, top_z - 17.5 mm], [26.5 mm, top_z - 2 mm], [0, top_z - 2 mm]])
   }
   blocks_left = extrude(block_plan_left, 13 mm)
 
@@ -59,28 +58,30 @@ part "Front shell" {
 
   frame face = place(origin: [0, 0, foot], z: [0, -1, 0], x: [1, 0, 0])
   // Clearance holes for M3 panel screws
-  let screw_spots = [[half_w - 11 mm, 8.5 mm], [-half_w + 11 mm, 8.5 mm], [half_w - 11 mm, 96.5 mm], [-half_w + 11 mm, 96.5 mm]]
+  let screw_spots = [[half_w - 11 mm, 8.5 mm], [-half_w + 11 mm, 8.5 mm], [half_w - 11 mm, height - 10.5 mm], [-half_w + 11 mm, height - 10.5 mm]]
   sketch screw_plan on face { holes = repeat(circle(d: 3.4 mm), at: screw_spots) }
   screw_holes = cut(screw_plan, depth: 10 mm)
 
   // Slots where the nuts slide in from the middle and cannot turn
   sketch nut_plan on face {
-    slots = repeat(rect(11 mm, 5.8 mm, center: [0, 0]), at: [[half_w - 13.1 mm, 8.5 mm], [-half_w + 13.1 mm, 8.5 mm], [half_w - 13.1 mm, 96.5 mm], [-half_w + 13.1 mm, 96.5 mm]])
+    slots = repeat(rect(11 mm, 5.8 mm, center: [0, 0]), at: [[half_w - 13.1 mm, 8.5 mm], [-half_w + 13.1 mm, 8.5 mm], [half_w - 13.1 mm, height - 10.5 mm], [-half_w + 13.1 mm, height - 10.5 mm]])
   }
   nut_slots = cut(nut_plan, depth: 2.8 mm, from: 4 mm)
 
-  // Slanted side vents in two bands. They need no supports with the shell on its back edge
+  // Slanted side vents in four bands up the tall sides. At 45 degrees they need no supports with the shell on its front edge
   let steps = plot(i, from: 0, to: 5, count: 6, at: [9 * i * 1 mm, 0])
   sketch vent_plan on yz {
-    low_band = repeat(slot(from: [30 mm, 24 mm], to: [62 mm, 56 mm], width: vent), at: steps)
-    high_band = repeat(slot(from: [30 mm, 94 mm], to: [62 mm, 62 mm], width: vent), at: steps)
+    band_one = repeat(slot(from: [30 mm, 24 mm], to: [62 mm, 56 mm], width: vent), at: steps)
+    band_two = repeat(slot(from: [30 mm, 64 mm], to: [62 mm, 96 mm], width: vent), at: steps)
+    band_three = repeat(slot(from: [30 mm, 104 mm], to: [62 mm, 136 mm], width: vent), at: steps)
+    band_four = repeat(slot(from: [30 mm, 144 mm], to: [52 mm, 166 mm], width: vent), at: steps)
   }
   vents = cut(vent_plan)
 
   // Holes for the deck screws and the screws that hold the supply shell, driven from underneath
-  let deck_spots = [[-44 mm, 46 mm], [44 mm, 46 mm], [-20 mm, 90 mm]]
+  let deck_spots = [[-30 mm, 35 mm], [36 mm, 45 mm], [-30 mm, 90 mm]]
   // why: spread across the joint, since lifting the unit pulls hard on them
-  let join_spots = [[-70 mm, 127 mm], [-35 mm, 127 mm], [35 mm, 127 mm], [70 mm, 127 mm]]
+  let join_spots = [[-30 mm, 127 mm], [-10 mm, 127 mm], [10 mm, 127 mm], [30 mm, 127 mm]]
   sketch floor_plan on xy(foot + floor_t + 1 mm) { holes = repeat(circle(d: 3.4 mm), at: deck_spots) + repeat(circle(d: 3.4 mm), at: join_spots) }
   floor_holes = cut(floor_plan, depth: floor_t + foot + 3 mm)
 
@@ -92,13 +93,15 @@ part "Front shell" {
   roof_hole_right = hole(roof_right, at: [0, 0], d: 3.4 mm, depth: wall + 1 mm)
   roof_hole_left = hole(roof_left, at: [0, 0], d: 3.4 mm, depth: wall + 1 mm)
 
-  // The USB charger sits in the roof, left of center and clear of the hot load resistor, so it stays put whatever the front panel becomes
-  let usb_at = [-55 mm, 60 mm]
-  usb_hole = hole(tube.near([-55 mm, 60 mm, top_z]), at: usb_at, d: usb_d)
-  frame usb_seat = place(origin: [-55 mm, 60 mm, top_z], z: [0, 0, 1], x: [1, 0, 0])
+  // Maker's name engraved on top of the roof, read from the front, clear of the roof screws
+  param name_h: length = 8 mm in 5..12 mm "Name letter height"
+  param name_depth: length = 0.6 mm in 0.4..1 mm "Name engraving depth"
+  frame roof_outside = place(origin: [0, 70 mm, top_z], z: [0, 0, 1], x: [1, 0, 0])
+  sketch name_plan on roof_outside { name = text("DhirPatel", height: name_h, font: bold, at: [0, -name_h / 2], align: center) }
+  name_engraving = cut(name_plan, depth: name_depth)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
-  frame deck_under = place(tube.bottom.near([0, 60 mm, foot]), at: [[-44 mm, 46 mm, foot], [44 mm, 46 mm, foot], [-20 mm, 90 mm, foot]])
-  frame join_under = place(pad.bottom, at: [[-70 mm, 127 mm, -1 mm], [-35 mm, 127 mm, -1 mm], [35 mm, 127 mm, -1 mm], [70 mm, 127 mm, -1 mm]])
+  frame deck_under = place(tube.bottom.near([0, 60 mm, foot]), at: [[-30 mm, 35 mm, foot], [36 mm, 45 mm, foot], [-30 mm, 90 mm, foot]])
+  frame join_under = place(pad.bottom, at: [[-30 mm, 127 mm, -1 mm], [-10 mm, 127 mm, -1 mm], [10 mm, 127 mm, -1 mm], [30 mm, 127 mm, -1 mm]])
   frame print_bed = place(tube.start, at: [0, 0])
 }

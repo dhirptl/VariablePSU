@@ -6,18 +6,20 @@ The two printed shells carry the whole weight of the Dell supply (about 1.36 kg)
 
 **Material model:** PETG, 6 walls, 60% infill, brief load.
 
-## Results (rerun Dec 30, 2026 on the final design)
+## Results (tower version, rerun Dec 31, 2026)
 
 | Test | Part | Load case | Safety factor (target 3) | Max deflection (limit 2 mm) | Weakest spot | Verdict |
 |---|---|---|---|---|---|---|
-| Shell when lifted | Front shell | Held by both hands on the side walls, carrying the rear shell, supply and rear frame (about 1.9 kg) through the 4 floor screws, the 2 roof screws and the sleeve joint | **6.58** | **0.45 mm** | Side wall next to the vents, layers pulling apart | PASS |
-| Simulate lifting | Supply (rear) shell | Held at the 4 joint screws and 2 roof screws, resting on the front shell's floor, carrying the supply and rear frame (about 1.42 kg) | **10.6** | **0.54 mm** | Rear corner of the side wall, layers pulling apart | PASS |
+| Shell when lifted | Front shell | Held by both hands on the side walls, carrying the rear shell, supply and rear frame (about 1.85 kg) through the 4 floor screws, the 2 roof screws and the sleeve joint | **8.04** | **0.22 mm** | Side wall near the vents, layers pulling apart | PASS |
+| Simulate lifting | Supply (rear) shell | Held at the 4 joint screws and 2 roof screws, resting on the front shell's floor, carrying the supply and rear frame (about 1.42 kg) | **25.7** | **0.21 mm** | Floor at the collar step, layers pulling apart | PASS |
+
+The flat version of the case, before the tower redesign, passed at 6.58 (front shell) and 10.6 (rear shell).
 
 ## What failed first, and the fix
 
 The first version of the joint between the two shells only had 4 screws through the floor. When the front shell was lifted, the tip of the rear shell's sleeve levered up against the front shell's roof, and the shell test came back at a **safety factor of 1.34**, well under the target of 3. The rear shell also came in low, at **2.8**.
 
-The fix was two extra M3 x 10 screws through the top bevels on each side of the joint, so the roof is held down instead of being pried up. That took the front shell to **6.6** and the rear shell to **10.6**.
+The fix was two extra M3 x 10 screws through the top bevels on each side of the joint, so the roof is held down instead of being pried up. That took the front shell to **6.6** and the rear shell to **10.6** in the flat version.
 
 ## Limits of these results
 
