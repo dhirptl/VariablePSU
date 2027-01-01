@@ -15,6 +15,19 @@ The two printed shells carry the whole weight of the Dell supply (about 1.36 kg)
 
 The flat version of the case, before the tower redesign, passed at 6.58 (front shell) and 10.6 (rear shell).
 
+## Heat check (tower version, Dec 31, 2026)
+
+A hand-calculated estimate, not a simulation or a measurement, in `Design/estimate_heating.tab.txt`. It assumes the Dell's own fan doesn't help, so the real case should run cooler. Air comes in through the lower side vents of the front shell and rises out of the upper ones, about 70 mm higher. The limit I chose is 50 °C for the air inside, about 20 °C below where PETG starts to soften.
+
+| Case | Air inside | Load resistor surface | Outside of shell |
+|---|---|---|---|
+| 80 W out, 23 °C room, converter 88% efficient | about 39 °C | about 60 °C | about 29 °C |
+| 80 W out, 35 °C room, Dell case 25 °C above room | about 52 °C | about 73 °C | about 41 °C |
+
+In that hot worst case, keep the output under about 64 W to stay below 50 °C. The converter's own heat sink runs hotter than the air and isn't worked out here, so watch its temperature reading.
+
+Both lifting tests were also run at 50 °C, with no extra allowance for heat: the front shell passed at **6.8** and the supply shell at **21.7**.
+
 ## What failed first, and the fix
 
 The first version of the joint between the two shells only had 4 screws through the floor. When the front shell was lifted, the tip of the rear shell's sleeve levered up against the front shell's roof, and the shell test came back at a **safety factor of 1.34**, well under the target of 3. The rear shell also came in low, at **2.8**.

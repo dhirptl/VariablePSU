@@ -1,0 +1,224 @@
+{
+ "title": "Estimate heating",
+ "about": "How warm it gets inside at steady load",
+ "show": "model",
+ "format": "4.163",
+ "migratedFrom": "1hkadpu=1962qhi",
+ "headline": "About {air as temperature:0} inside",
+ "note": "Hand-calculated estimate after an hour or more of steady load, not a simulation or a measurement. Air comes in through the lower side vents of the front shell and rises out of the upper ones, about 70 mm higher. It assumes the supply's fan doesn't help, so the real case should run cooler.",
+ "look": "home",
+ "faint": [
+  "shell",
+  "rear_shell",
+  "panel",
+  "front_frame",
+  "rear_frame"
+ ],
+ "let": {
+  "spread": "100 / eff - 1",
+  "amps_in": "out_p * (1 + spread) / 12 V",
+  "q_conv": "out_p * spread",
+  "q_wire": "0.025 ohm * amps_in^2",
+  "q_res": "(5 V)^2 / 47 ohm",
+  "wall_u": "1 / (1 / (6 W/m2/K) + shell.wall / (0.2 W/m/K) + 1 / (10 W/m2/K))",
+  "skin": "shell.width * (shell.depth - 26 mm) + 2 * shell.height * (shell.depth - 17 mm) + shell.width * shell.height",
+  "slots": "2 * (18 * (32 mm * sqrt(2) * shell.vent + pi * shell.vent^2 / 4) + 6 * (22 mm * sqrt(2) * shell.vent + pi * shell.vent^2 / 4))",
+  "g_skin": "wall_u * skin",
+  "g_case": "6 W/m2/K * 150 mm * 86 mm",
+  "pull": "sqrt(2 * gravity * 70 mm / (room_t - absolute_zero + 14.85 K))",
+  "k_vent": "1.13 kg/m3 * 1007 J/kg/K * 0.6 * slots / 2 / sqrt(2) * pull",
+  "q_in": "q_conv + q_wire + q_res + g_case * case_up",
+  "g_all": "g_skin + g_case",
+  "s0": "sqrt(q_in / g_all)",
+  "s1": "s0 - (k_vent * s0^3 + g_all * s0^2 - q_in) / (3 * k_vent * s0^2 + 2 * g_all * s0)",
+  "s2": "s1 - (k_vent * s1^3 + g_all * s1^2 - q_in) / (3 * k_vent * s1^2 + 2 * g_all * s1)",
+  "s3": "s2 - (k_vent * s2^3 + g_all * s2^2 - q_in) / (3 * k_vent * s2^2 + 2 * g_all * s2)",
+  "s4": "s3 - (k_vent * s3^3 + g_all * s3^2 - q_in) / (3 * k_vent * s3^2 + 2 * g_all * s3)",
+  "s5": "s4 - (k_vent * s4^3 + g_all * s4^2 - q_in) / (3 * k_vent * s4^2 + 2 * g_all * s4)",
+  "s6": "s5 - (k_vent * s5^3 + g_all * s5^2 - q_in) / (3 * k_vent * s5^2 + 2 * g_all * s5)",
+  "rise": "s6^2",
+  "air": "room_t + rise",
+  "skin_t": "room_t + rise * wall_u / (10 W/m2/K)",
+  "res_t": "air + q_res / (12 W/m2/K * 2120 mm2)",
+  "vent_v": "0.6 / sqrt(2) * pull * s6",
+  "limit": "50 °C",
+  "spare": "max(0 K, limit - room_t)",
+  "room_for": "g_all * spare + k_vent * spare^1.5 - q_res - g_case * case_up",
+  "wa": "0.025 ohm * ((1 + spread) / 12 V)^2",
+  "most": "min(80 W, max(0 W, (sqrt(spread^2 + 4 * wa * max(0 W, room_for)) - spread) / (2 * wa)))"
+ },
+ "rows": [
+  {
+   "name": "Output power",
+   "slider": "out_p",
+   "range": [
+    "0 W",
+    "80 W"
+   ],
+   "start": "80 W",
+   "step": "1 W",
+   "shownAs": "power (W)",
+   "value": "{out_p as power (W):0}"
+  },
+  {
+   "name": "Under 50 °C up to",
+   "value": "{most as power (W):0}",
+   "warn": "out_p - most",
+   "note": "50 °C is the limit I chose for the air. It leaves about 20 °C before PETG starts to soften."
+  },
+  {
+   "name": "Room",
+   "slider": "room_t",
+   "range": [
+    "15 °C",
+    "35 °C"
+   ],
+   "start": "23 °C",
+   "step": "1 °C",
+   "shownAs": "temperature",
+   "value": "{room_t as temperature:0}"
+  },
+  {
+   "name": "Converter efficiency",
+   "slider": "eff",
+   "range": [
+    80,
+    95
+   ],
+   "start": 88,
+   "step": 1,
+   "value": "{eff:0}%",
+   "note": "A guess. The rest of the power turns into heat inside."
+  },
+  {
+   "name": "Supply case above room",
+   "slider": "case_up",
+   "range": [
+    0,
+    "25 K"
+   ],
+   "start": "10 K",
+   "step": "1 K",
+   "shownAs": "temperatureChange",
+   "value": "{case_up as temperatureChange:0}",
+   "note": "A guess. Its front sits inside the shell and warms the air."
+  },
+  {
+   "name": "Converter heat",
+   "parts": [
+    "converter"
+   ],
+   "value": "{q_conv as power (W):1}",
+   "label": true,
+   "zoom": true,
+   "note": "The main heat source. Its heat sink runs hotter than the air, and isn't worked out here. Watch the converter's own temperature reading."
+  },
+  {
+   "name": "Wires and fuse",
+   "parts": [
+    "fuse"
+   ],
+   "value": "{q_wire as power (W):1}",
+   "note": "Assumes 25 mΩ in the whole 12 V path."
+  },
+  {
+   "name": "Load resistor",
+   "parts": [
+    "load_resistor"
+   ],
+   "value": "{res_t as temperature:0}",
+   "label": true,
+   "zoom": true,
+   "note": "Its surface, on 5 V. It hangs clear of the plastic."
+  },
+  {
+   "name": "Outside of shell",
+   "parts": [
+    "shell"
+   ],
+   "value": "{skin_t as temperature:0}"
+  }
+ ],
+ "maps": [
+  {
+   "name": "Temperature",
+   "shownAs": "temperature",
+   "range": [
+    "20 °C",
+    "80 °C"
+   ],
+   "value": "air",
+   "parts": [
+    "board",
+    "fuse",
+    "deck"
+   ]
+  },
+  {
+   "name": "Temperature",
+   "shownAs": "temperature",
+   "range": [
+    "20 °C",
+    "80 °C"
+   ],
+   "value": "res_t",
+   "parts": [
+    "load_resistor"
+   ]
+  },
+  {
+   "name": "Temperature",
+   "shownAs": "temperature",
+   "range": [
+    "20 °C",
+    "80 °C"
+   ],
+   "value": "room_t + case_up",
+   "parts": [
+    "supply"
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "path": [
+    "(76 mm - 30 mm * sin(180 deg * t))",
+    "38 mm + 60 mm * u",
+    "30 mm + 20 mm * v + 110 mm * t"
+   ],
+   "speed": "vent_v",
+   "lines": 18
+  },
+  {
+   "path": [
+    "-(76 mm - 30 mm * sin(180 deg * t))",
+    "38 mm + 60 mm * u",
+    "30 mm + 20 mm * v + 110 mm * t"
+   ],
+   "speed": "vent_v",
+   "lines": 18
+  }
+ ],
+ "charts": [
+  {
+   "name": "Air inside",
+   "shownAs": "temperature",
+   "x": "out_p",
+   "label": "Output power",
+   "lines": [
+    {
+     "name": "Air",
+     "y": "air"
+    },
+    {
+     "name": "Limit",
+     "y": "limit",
+     "dashed": true
+    }
+   ]
+  }
+ ],
+ "inputs": [
+  "shell.material = PETG"
+ ]
+}
